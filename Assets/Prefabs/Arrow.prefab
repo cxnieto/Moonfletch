@@ -239,6 +239,7 @@ GameObject:
   - component: {fileID: -5783636880814670721}
   - component: {fileID: 1202462286213784827}
   - component: {fileID: 9144220996153786508}
+  - component: {fileID: 4594532797475815083}
   m_Layer: 6
   m_Name: Arrow
   m_TagString: Untagged
@@ -437,3 +438,17 @@ TrailRenderer:
   m_Autodestruct: 0
   m_Emitting: 1
   m_ApplyActiveColorSpace: 1
+--- !u!114 &4594532797475815083
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8243025871631188524}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93ca2cc2206d9ea48bc53547253842ea, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ArrowLifetime
+  flightLifetime: 12
+  impactLifetime: 4
