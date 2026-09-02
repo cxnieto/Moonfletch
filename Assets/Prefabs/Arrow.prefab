@@ -326,7 +326,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8101b11e491384b4daaa43f97a27ccf5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArrowProjectile
-  dragCoefficient: 0.0002
+  dragCoefficient: 0.002
   alignToVelocity: 1
 --- !u!96 &9144220996153786508
 TrailRenderer:

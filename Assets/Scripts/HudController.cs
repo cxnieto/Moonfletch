@@ -8,6 +8,7 @@ public class HudController : MonoBehaviour
     [SerializeField] private BowController bow;
     [SerializeField] private Image powerBarFill;
     [SerializeField] private TMP_Text arrowsText;
+    [SerializeField] private TMP_Text windText;
     [SerializeField] private GameObject resultPanel;
     [SerializeField] private TMP_Text finalScoreText;
     [SerializeField] private GameObject hudRoot;
@@ -30,6 +31,7 @@ public class HudController : MonoBehaviour
     {
         HandleScoreChanged(0, 0);
         if (resultPanel != null) resultPanel.SetActive(false);
+        UpdateWindLabel();
     }
 
     private void Update()
@@ -54,5 +56,20 @@ public class HudController : MonoBehaviour
         if (finalScoreText != null) finalScoreText.text = $"Puntaje final: {finalScore}";
         if (resultPanel != null) resultPanel.SetActive(true);
         if (hudRoot != null) hudRoot.SetActive(false);
+    }
+
+    private void UpdateWindLabel()
+    {
+        if (windText == null) return;
+
+        if (WindManager.Instance == null || WindManager.Instance.IsCalm)
+        {
+            windText.text = "Viento: —";
+            return;
+        }
+
+        float lateral = WindManager.Instance.LateralSpeed;
+        string arrow = lateral < 0f ? "<<" : ">>";
+        windText.text = $"Viento: {arrow} {Mathf.Abs(lateral):0.0} m/s";
     }
 }
