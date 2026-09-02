@@ -19,6 +19,13 @@ public class BowController : MonoBehaviour
     {
         if (Mouse.current == null) return;
 
+        if (GameManager.Instance != null && GameManager.Instance.GameOver)
+        {
+            charging = false;
+            charge = 0f;
+            return;
+        }
+
         if (Mouse.current.leftButton.wasPressedThisFrame)
         {
             charging = true;
@@ -31,7 +38,13 @@ public class BowController : MonoBehaviour
         if (charging && Mouse.current.leftButton.wasReleasedThisFrame)
         {
             charging = false;
-            Fire();
+
+            if (GameManager.Instance == null || GameManager.Instance.TryConsumeArrow())
+                Fire();
+            else
+                charge = 0f;
+
+            if (reticle != null) reticle.ReleaseAim();
         }
     }
 

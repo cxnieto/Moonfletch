@@ -27,6 +27,7 @@ public class MouseLook : MonoBehaviour
 
     private void Update()
     {
+        if (GameManager.Instance != null && GameManager.Instance.GameOver) return;
         if (Mouse.current == null) return;
 
         float scale = sensitivity;

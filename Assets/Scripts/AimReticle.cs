@@ -8,7 +8,6 @@ public class AimReticle : MonoBehaviour
     [SerializeField] private Image vignetteImage;
 
     [SerializeField] private float zoomFov = 32f;
-    [SerializeField] private float zoomSpeed = 10f;
 
     [SerializeField] private float minSpread = 0.08f;
     [SerializeField] private float focusDuration = 1.0f;
@@ -47,7 +46,12 @@ public class AimReticle : MonoBehaviour
 
     private void Update()
     {
-        aiming = Mouse.current != null && Mouse.current.rightButton.isPressed;
+        bool blocked = GameManager.Instance != null && GameManager.Instance.GameOver;
+
+        if (blocked)
+            aiming = false;
+        else if (Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame)
+            aiming = true;
 
         if (aiming)
         {
@@ -62,11 +66,16 @@ public class AimReticle : MonoBehaviour
 
         if (cam != null)
         {
-            float targetFov = aiming ? zoomFov : defaultFov;
-            cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, targetFov, zoomSpeed * Time.deltaTime);
+            float zoomT = Mathf.InverseLerp(1f, minSpread, spread);
+            cam.fieldOfView = Mathf.Lerp(defaultFov, zoomFov, zoomT);
         }
 
         UpdateVisual();
+    }
+
+    public void ReleaseAim()
+    {
+        aiming = false;
     }
 
     private float EvaluateSpread(float t)
@@ -84,8 +93,9 @@ public class AimReticle : MonoBehaviour
 
     private void UpdateVisual()
     {
-        if (reticleRoot != null && reticleRoot.activeSelf != aiming)
-            reticleRoot.SetActive(aiming);
+        bool show = aiming || spread < 0.999f;
+        if (reticleRoot != null && reticleRoot.activeSelf != show)
+            reticleRoot.SetActive(show);
 
         if (vignette == null) return;
 
