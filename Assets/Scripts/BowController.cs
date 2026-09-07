@@ -14,12 +14,22 @@ public class BowController : MonoBehaviour
     private bool charging;
 
     public float ChargeRatio => charge / chargeTime;
+    public float ChargeTime => chargeTime;
 
     private void Update()
     {
         if (Mouse.current == null) return;
 
         if (GameManager.Instance != null && GameManager.Instance.GameOver)
+        {
+            charging = false;
+            charge = 0f;
+            return;
+        }
+
+        bool canDraw = reticle == null || reticle.IsAiming;
+
+        if (!canDraw)
         {
             charging = false;
             charge = 0f;
