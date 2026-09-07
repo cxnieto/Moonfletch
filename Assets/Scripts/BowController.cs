@@ -20,16 +20,7 @@ public class BowController : MonoBehaviour
     {
         if (Mouse.current == null) return;
 
-        if (GameManager.Instance != null && GameManager.Instance.GameOver)
-        {
-            charging = false;
-            charge = 0f;
-            return;
-        }
-
-        bool canDraw = reticle == null || reticle.IsAiming;
-
-        if (!canDraw)
+        if (!InputAllowed())
         {
             charging = false;
             charge = 0f;
@@ -58,6 +49,14 @@ public class BowController : MonoBehaviour
         }
     }
 
+    private bool InputAllowed()
+    {
+        if (GameManager.Instance != null && GameManager.Instance.GameOver) return false;
+        if (GameManager.Instance != null && !GameManager.Instance.HasArrows) return false;
+        if (KillCam.Instance != null && KillCam.Instance.IsActive) return false;
+        return true;
+    }
+
     private void Fire()
     {
         Quaternion rotation = spawnPoint.rotation;
@@ -72,5 +71,7 @@ public class BowController : MonoBehaviour
         arrow.GetComponent<Rigidbody>().linearVelocity =
             rotation * Vector3.forward * Mathf.Lerp(minSpeed, maxSpeed, ChargeRatio);
         charge = 0f;
+
+        if (KillCam.Instance != null) KillCam.Instance.Begin(arrow);
     }
 }

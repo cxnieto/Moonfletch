@@ -1,6 +1,8 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 public class AimReticle : MonoBehaviour
 {
@@ -8,8 +10,8 @@ public class AimReticle : MonoBehaviour
     [SerializeField] private Image vignetteImage;
     [SerializeField] private BowController bow;
 
-    [SerializeField] private float zoomFov = 32f;
-    [SerializeField] private float dollyDistance = 0.8f;
+    [SerializeField] private float zoomFov = 22f;
+    [SerializeField] private float dollyDistance = 2.2f;
 
     [SerializeField] private float minSpread = 0.08f;
     [SerializeField] private float focusWeight = 1f;
@@ -19,15 +21,28 @@ public class AimReticle : MonoBehaviour
     [SerializeField] private float releaseSpeed = 3f;
 
     [SerializeField] private float maxSpreadAngle = 1.2f;
-    [SerializeField] private float minRadius = 0.06f;
-    [SerializeField] private float maxRadius = 0.24f;
+    [SerializeField] private float minRadius = 0.05f;
+    [SerializeField] private float maxRadius = 0.28f;
+    [SerializeField] private float vignetteSoftness = 0.06f;
+    [SerializeField] private Color vignetteColor = Color.black;
+    [SerializeField, Range(0f, 1f)] private float idleDarkness = 0f;
+    [SerializeField, Range(0f, 1f)] private float aimDarkness = 0.4f;
+    [SerializeField, Range(0f, 1f)] private float focusedDarkness = 0.7f;
+    [SerializeField] private float fadeTime = 0.18f;
+
+    [SerializeField] private Volume aimVolume;
+    [SerializeField] private float focusDistance = 25f;
+    [SerializeField] private float idleAperture = 32f;
+    [SerializeField] private float aimAperture = 4f;
 
     private Camera cam;
     private Material vignette;
+    private DepthOfField dof;
     private float defaultFov;
     private Vector3 basePosition;
     private float aimTime;
     private float spread = 1f;
+    private float aimBlend;
     private bool aiming;
 
     public float SpreadRatio => spread;
@@ -52,17 +67,18 @@ public class AimReticle : MonoBehaviour
             vignetteImage.material = vignette;
         }
 
-        if (reticleRoot != null) reticleRoot.SetActive(false);
+        if (aimVolume != null && aimVolume.profile != null)
+            aimVolume.profile.TryGet(out dof);
+    }
+
+    private void OnDisable()
+    {
+        if (dof != null) dof.aperture.value = idleAperture;
     }
 
     private void Update()
     {
-        bool blocked = GameManager.Instance != null && GameManager.Instance.GameOver;
-
-        if (blocked || Mouse.current == null)
-            aiming = false;
-        else
-            aiming = Mouse.current.rightButton.isPressed;
+        aiming = AimAllowed() && Mouse.current.rightButton.isPressed;
 
         if (aiming)
         {
@@ -75,6 +91,9 @@ public class AimReticle : MonoBehaviour
             spread = Mathf.MoveTowards(spread, 1f, releaseSpeed * Time.deltaTime);
         }
 
+        aimBlend = Mathf.MoveTowards(aimBlend, aiming ? 1f : 0f,
+                                     Time.deltaTime / Mathf.Max(fadeTime, 0.0001f));
+
         float zoomT = Mathf.InverseLerp(1f, minSpread, spread);
 
         if (cam != null)
@@ -82,7 +101,16 @@ public class AimReticle : MonoBehaviour
 
         transform.localPosition = basePosition + Vector3.forward * (dollyDistance * zoomT);
 
-        UpdateVisual();
+        UpdateVisual(zoomT);
+    }
+
+    private bool AimAllowed()
+    {
+        if (Mouse.current == null) return false;
+        if (GameManager.Instance != null && GameManager.Instance.GameOver) return false;
+        if (GameManager.Instance != null && !GameManager.Instance.HasArrows) return false;
+        if (KillCam.Instance != null && KillCam.Instance.IsActive) return false;
+        return true;
     }
 
     public void ReleaseAim()
@@ -105,15 +133,27 @@ public class AimReticle : MonoBehaviour
         return Mathf.Lerp(minSpread, 1f, Mathf.Clamp01(drift));
     }
 
-    private void UpdateVisual()
+    private void UpdateVisual(float zoomT)
     {
-        bool show = aiming || spread < 0.999f;
+        bool show = aimBlend > 0.001f;
         if (reticleRoot != null && reticleRoot.activeSelf != show)
             reticleRoot.SetActive(show);
 
-        if (vignette == null) return;
+        if (vignette != null)
+        {
+            float target = Mathf.Lerp(aimDarkness, focusedDarkness, zoomT);
 
-        vignette.SetFloat("_Radius", Mathf.Lerp(minRadius, maxRadius, spread));
-        vignette.SetFloat("_Aspect", (float)Screen.width / Screen.height);
+            vignette.SetColor("_Color", vignetteColor);
+            vignette.SetFloat("_Radius", Mathf.Lerp(minRadius, maxRadius, spread));
+            vignette.SetFloat("_Softness", vignetteSoftness);
+            vignette.SetFloat("_Darkness", Mathf.Lerp(idleDarkness, target, aimBlend));
+            vignette.SetFloat("_Aspect", (float)Screen.width / Screen.height);
+        }
+
+        if (dof != null)
+        {
+            dof.focusDistance.value = focusDistance;
+            dof.aperture.value = Mathf.Lerp(idleAperture, aimAperture, aimBlend);
+        }
     }
 }

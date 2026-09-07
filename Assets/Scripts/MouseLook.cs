@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 public class MouseLook : MonoBehaviour
 {
     [SerializeField] private Transform playerBody;
+    [SerializeField] private Transform aimPivot;
     [SerializeField] private AimReticle reticle;
 
     [SerializeField] private float sensitivity = 0.04f;
@@ -28,6 +29,7 @@ public class MouseLook : MonoBehaviour
     private void Update()
     {
         if (GameManager.Instance != null && GameManager.Instance.GameOver) return;
+        if (KillCam.Instance != null && KillCam.Instance.IsActive) return;
         if (Mouse.current == null) return;
 
         float scale = sensitivity;
@@ -39,6 +41,10 @@ public class MouseLook : MonoBehaviour
         yaw = Mathf.Clamp(yaw + delta.x, -yawLimit, yawLimit);
 
         playerBody.localRotation = Quaternion.Euler(0f, baseYaw + yaw, 0f);
+
+        if (aimPivot != null)
+            aimPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+
         transform.localRotation = Quaternion.Euler(pitch, 0f, 0f) * ShakeOffset();
     }
 

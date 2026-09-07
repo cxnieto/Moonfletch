@@ -10,7 +10,7 @@ public class GameManager : MonoBehaviour
     public static event System.Action<int> GameEnded;
 
     [SerializeField] private int maxArrows = 5;
-    [SerializeField] private float endDelay = 3f;
+    [SerializeField] private float endDelay = 6f;
     [SerializeField] private string menuSceneName = "Menu";
 
     private int arrowsLeft;
@@ -20,6 +20,8 @@ public class GameManager : MonoBehaviour
     private bool waitingForEnd;
 
     public bool GameOver => gameOver;
+    public int ArrowsLeft => arrowsLeft;
+    public bool HasArrows => !gameOver && arrowsLeft > 0;
 
     private void Awake()
     {
@@ -82,6 +84,9 @@ public class GameManager : MonoBehaviour
     {
         waitingForEnd = false;
         gameOver = true;
+
+        if (KillCam.Instance != null) KillCam.Instance.Stop();
+
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
         GameEnded?.Invoke(finalScore);
