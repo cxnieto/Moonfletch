@@ -419,6 +419,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ArrowProjectile
   dragCoefficient: 0.002
   alignToVelocity: 1
+  modelForwardEuler: {x: 0, y: 0, z: 0}
 --- !u!96 &9144220996153786508
 TrailRenderer:
   serializedVersion: 4
@@ -542,4 +543,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArrowLifetime
   flightLifetime: 12
-  impactLifetime: 4
+  impactLifetime: 8
+  spawnGrace: 0.25

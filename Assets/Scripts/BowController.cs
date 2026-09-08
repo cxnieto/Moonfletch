@@ -9,12 +9,21 @@ public class BowController : MonoBehaviour
     [SerializeField] private float maxSpeed = 70f;
     [SerializeField] private float chargeTime = 1.2f;
     [SerializeField] private AimReticle reticle;
+    [SerializeField] private Transform shooterRoot;
 
+    private Collider[] shooterColliders;
     private float charge;
     private bool charging;
 
     public float ChargeRatio => charge / chargeTime;
     public float ChargeTime => chargeTime;
+
+    private void Awake()
+    {
+        shooterColliders = shooterRoot != null
+            ? shooterRoot.GetComponentsInChildren<Collider>()
+            : new Collider[0];
+    }
 
     private void Update()
     {
@@ -68,6 +77,12 @@ public class BowController : MonoBehaviour
         }
 
         GameObject arrow = Instantiate(arrowPrefab, spawnPoint.position, rotation);
+
+        Collider[] arrowColliders = arrow.GetComponentsInChildren<Collider>();
+        for (int i = 0; i < arrowColliders.Length; i++)
+            for (int j = 0; j < shooterColliders.Length; j++)
+                Physics.IgnoreCollision(arrowColliders[i], shooterColliders[j]);
+
         arrow.GetComponent<Rigidbody>().linearVelocity =
             rotation * Vector3.forward * Mathf.Lerp(minSpeed, maxSpeed, ChargeRatio);
         charge = 0f;

@@ -144,7 +144,7 @@ Transform:
   m_GameObject: {fileID: 31426458}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.6, z: 0.079}
+  m_LocalPosition: {x: 0, y: 0.1, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -178,7 +178,7 @@ Transform:
   m_GameObject: {fileID: 63674542}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 45}
+  m_LocalPosition: {x: 0, y: 0, z: 73.2}
   m_LocalScale: {x: 100, y: 50, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -5482,6 +5482,7 @@ MonoBehaviour:
   maxSpeed: 200
   chargeTime: 1.2
   reticle: {fileID: 330585550}
+  shooterRoot: {fileID: 0}
 --- !u!114 &330585549
 MonoBehaviour:
   m_ObjectHideFlags: 0
