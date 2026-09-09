@@ -330,6 +330,7 @@ GameObject:
   - component: {fileID: 1202462286213784827}
   - component: {fileID: 9144220996153786508}
   - component: {fileID: 4594532797475815083}
+  - component: {fileID: 1198901935477926405}
   m_Layer: 6
   m_Name: Arrow
   m_TagString: Untagged
@@ -545,3 +546,20 @@ MonoBehaviour:
   flightLifetime: 12
   impactLifetime: 8
   spawnGrace: 0.25
+--- !u!114 &1198901935477926405
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8243025871631188524}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 003ff6d8857b0ac42bbda32ba8a061a5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ArrowKillCamScale
+  model: {fileID: 4515821951031334692}
+  longitudinalAxis: 2
+  killCamScale: 8
+  blendSpeed: 8
+  compensatePivotOffset: 1
