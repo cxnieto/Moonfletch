@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class MenuController : MonoBehaviour
 {
@@ -9,15 +8,27 @@ public class MenuController : MonoBehaviour
     {
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+        Time.timeScale = 1f;
+
+        if (GetComponent<MenuScreens>() == null)
+            gameObject.AddComponent<MenuScreens>().Init(this);
     }
 
     public void PlayGame()
     {
-        SceneManager.LoadScene(gameSceneName);
+        PlayStage(Mathf.Min(Progress.Unlocked, StageSession.Count - 1));
+    }
+
+    public void PlayStage(int index)
+    {
+        StageSession.Index = index;
+        GameSettings.Save();
+        SceneFlow.Load(gameSceneName);
     }
 
     public void QuitGame()
     {
+        GameSettings.Save();
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #else
