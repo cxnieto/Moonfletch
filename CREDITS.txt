@@ -1,0 +1,21 @@
+MOONFLETCH
+Design, programming, procedural art, effects and sound: Christian Xavier Nieto
+
+Engine: Unity
+
+Original procedural content (made for this game)
+------------------------------------------------
+Bow, arrows, target stand, torches: procedural meshes generated in code
+Night sky, particles: custom shaders
+Sound effects: synthesized at runtime
+Menu art and app icon: generated in code
+
+Third-party assets
+------------------
+Nature models (trees, rocks, plants): Kenney "Nature Kit" - CC0 1.0 (www.kenney.nl)
+Font "Cinzel": The Cinzel Project Authors - SIL Open Font License 1.1
+Font "Quattrocento Sans": Pablo Impallari - SIL Open Font License 1.1
+Font "Liberation Sans" (TextMesh Pro default): SIL Open Font License 1.1
+
+No longer used by the game (kept in the project, excluded from builds after the art pass):
+Assets/Models/BowAndArrow, Assets/Image/noche.jpg, Assets/Image/Tiro al Blanco.png
