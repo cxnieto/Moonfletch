@@ -26,7 +26,7 @@ RenderSettings:
   m_AmbientIntensity: 1
   m_AmbientMode: 0
   m_SubtractiveShadowColor: {r: 0.1557778, g: 0.1557778, b: 0.83396226, a: 1}
-  m_SkyboxMaterial: {fileID: -876546973899608171, guid: adfc08de8af045c4b84bd1259eb937a8, type: 3}
+  m_SkyboxMaterial: {fileID: 2100000, guid: 27e5e372407d09744816ec4054d29b2f, type: 2}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -412,6 +412,7 @@ MonoBehaviour:
   restSpeed: 0.75
   minAirTime: 0.35
   turnSpeed: 8
+  skipGrace: 0.15
 --- !u!1 &165826987
 GameObject:
   m_ObjectHideFlags: 0
@@ -5499,11 +5500,14 @@ MonoBehaviour:
   aimPivot: {fileID: 1587156349}
   reticle: {fileID: 330585550}
   sensitivity: 0.04
+  stickDegreesPerSecond: 110
   aimSensitivityScale: 0.45
   yawLimit: 90
   pitchLimit: 80
   shakeAmplitude: 1.1
   shakeFrequency: 1.4
+  recoilDegrees: 1.6
+  recoilRecovery: 9
 --- !u!114 &330585550
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5919,7 +5923,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TargetScorer
   ringCount: 10
-  arrowLayerName: Arrow
+  faceRadius: 0.5
 --- !u!1 &459506783
 GameObject:
   m_ObjectHideFlags: 0
@@ -5953,6 +5957,7 @@ MonoBehaviour:
   minWindSpeed: 4
   maxWindSpeed: 10
   calmChance: 0.25
+  referenceSpeed: 12
 --- !u!4 &459506785
 Transform:
   m_ObjectHideFlags: 0
@@ -6040,7 +6045,7 @@ MeshCollider:
   serializedVersion: 5
   m_Convex: 0
   m_CookingOptions: 30
-  m_Mesh: {fileID: 3833348580219353094, guid: 3c9189a501bb0d844845c1dcdc1ad7e8, type: 3}
+  m_Mesh: {fileID: 0}
 --- !u!23 &617638696
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -6048,7 +6053,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 617638693}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -6065,8 +6070,7 @@ MeshRenderer:
   m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 26a8ebac458561146ae809322601765b, type: 2}
+  m_Materials: []
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -6097,7 +6101,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 617638693}
-  m_Mesh: {fileID: 3833348580219353094, guid: 3c9189a501bb0d844845c1dcdc1ad7e8, type: 3}
+  m_Mesh: {fileID: 0}
 --- !u!1 &749311272
 GameObject:
   m_ObjectHideFlags: 0
@@ -7983,7 +7987,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   maxArrows: 5
-  endDelay: 6
+  settleDelay: 1.5
+  maxWaitAfterLastArrow: 12
   menuSceneName: Menu
 --- !u!4 &2107215008
 Transform:
