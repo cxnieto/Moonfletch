@@ -16,6 +16,3 @@ Nature models (trees, rocks, plants): Kenney "Nature Kit" - CC0 1.0 (www.kenney.
 Font "Cinzel": The Cinzel Project Authors - SIL Open Font License 1.1
 Font "Quattrocento Sans": Pablo Impallari - SIL Open Font License 1.1
 Font "Liberation Sans" (TextMesh Pro default): SIL Open Font License 1.1
-
-No longer used by the game (kept in the project, excluded from builds after the art pass):
-Assets/Models/BowAndArrow, Assets/Image/noche.jpg, Assets/Image/Tiro al Blanco.png
