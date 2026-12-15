@@ -1,8 +1,12 @@
+using System;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class BowController : MonoBehaviour
 {
+    public static event Action DrawStarted;
+    public static event Action DrawCancelled;
+    public static event Action<float> Released;
+
     [SerializeField] private GameObject arrowPrefab;
     [SerializeField] private Transform spawnPoint;
     [SerializeField] private float minSpeed = 15f;
@@ -22,37 +26,44 @@ public class BowController : MonoBehaviour
     {
         shooterColliders = shooterRoot != null
             ? shooterRoot.GetComponentsInChildren<Collider>()
-            : new Collider[0];
+            : Array.Empty<Collider>();
     }
 
     private void Update()
     {
-        if (Mouse.current == null) return;
-
         if (!InputAllowed())
         {
+            if (charging) DrawCancelled?.Invoke();
             charging = false;
             charge = 0f;
             return;
         }
 
-        if (Mouse.current.leftButton.wasPressedThisFrame)
+        if (GameInput.Draw.WasPressedThisFrame())
         {
             charging = true;
             charge = 0f;
+            DrawStarted?.Invoke();
         }
 
-        if (charging && Mouse.current.leftButton.isPressed)
+        if (charging && GameInput.Draw.IsPressed())
             charge = Mathf.Min(charge + Time.deltaTime, chargeTime);
 
-        if (charging && Mouse.current.leftButton.wasReleasedThisFrame)
+        if (charging && GameInput.Draw.WasReleasedThisFrame())
         {
             charging = false;
+            float power = ChargeRatio;
 
             if (GameManager.Instance == null || GameManager.Instance.TryConsumeArrow())
+            {
                 Fire();
+                Released?.Invoke(power);
+            }
             else
+            {
                 charge = 0f;
+                DrawCancelled?.Invoke();
+            }
 
             if (reticle != null) reticle.ReleaseAim();
         }
@@ -60,8 +71,8 @@ public class BowController : MonoBehaviour
 
     private bool InputAllowed()
     {
-        if (GameManager.Instance != null && GameManager.Instance.GameOver) return false;
-        if (GameManager.Instance != null && !GameManager.Instance.HasArrows) return false;
+        GameManager gm = GameManager.Instance;
+        if (gm != null && (gm.GameOver || gm.Paused || !gm.HasArrows)) return false;
         if (KillCam.Instance != null && KillCam.Instance.IsActive) return false;
         return true;
     }
@@ -72,7 +83,7 @@ public class BowController : MonoBehaviour
 
         if (reticle != null)
         {
-            Vector2 offset = Random.insideUnitCircle * reticle.SpreadAngle;
+            Vector2 offset = UnityEngine.Random.insideUnitCircle * reticle.SpreadAngle;
             rotation *= Quaternion.Euler(offset.y, offset.x, 0f);
         }
 
@@ -87,6 +98,6 @@ public class BowController : MonoBehaviour
             rotation * Vector3.forward * Mathf.Lerp(minSpeed, maxSpeed, ChargeRatio);
         charge = 0f;
 
-        if (KillCam.Instance != null) KillCam.Instance.Begin(arrow);
+        if (KillCam.Instance != null && GameSettings.KillCamEnabled) KillCam.Instance.Begin(arrow);
     }
 }

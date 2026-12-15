@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -76,9 +75,16 @@ public class AimReticle : MonoBehaviour
         if (dof != null) dof.aperture.value = idleAperture;
     }
 
+    private void OnDestroy()
+    {
+        if (vignette != null) Destroy(vignette);
+    }
+
     private void Update()
     {
-        aiming = AimAllowed() && Mouse.current.rightButton.isPressed;
+        if (GameManager.Instance != null && GameManager.Instance.Paused) return;
+
+        aiming = AimAllowed() && GameInput.Aim.IsPressed();
 
         if (aiming)
         {
@@ -106,9 +112,8 @@ public class AimReticle : MonoBehaviour
 
     private bool AimAllowed()
     {
-        if (Mouse.current == null) return false;
-        if (GameManager.Instance != null && GameManager.Instance.GameOver) return false;
-        if (GameManager.Instance != null && !GameManager.Instance.HasArrows) return false;
+        GameManager gm = GameManager.Instance;
+        if (gm != null && (gm.GameOver || !gm.HasArrows)) return false;
         if (KillCam.Instance != null && KillCam.Instance.IsActive) return false;
         return true;
     }

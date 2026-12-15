@@ -13,6 +13,7 @@ public class KillCam : MonoBehaviour
     [SerializeField] private float restSpeed = 0.75f;
     [SerializeField] private float minAirTime = 0.35f;
     [SerializeField] private float turnSpeed = 8f;
+    [SerializeField] private float skipGrace = 0.15f;
 
     private Transform arrow;
     private Rigidbody arrowBody;
@@ -34,6 +35,16 @@ public class KillCam : MonoBehaviour
         if (mainCamera != null) mainCamera.enabled = true;
     }
 
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
+
+    public void Relocate(Vector3 delta)
+    {
+        if (targetCamera != null) targetCamera.transform.position += delta;
+    }
+
     public void Begin(GameObject firedArrow)
     {
         if (mainCamera == null || targetCamera == null || firedArrow == null) return;
@@ -52,13 +63,21 @@ public class KillCam : MonoBehaviour
     {
         if (!active) return;
 
-        if (GameManager.Instance != null && GameManager.Instance.GameOver)
+        GameManager gm = GameManager.Instance;
+        if (gm != null && gm.GameOver)
         {
             Stop();
             return;
         }
+        if (gm != null && gm.Paused) return;
 
         elapsed += Time.deltaTime;
+
+        if (elapsed > skipGrace && GameInput.Skip.WasPressedThisFrame())
+        {
+            Stop();
+            return;
+        }
 
         if (!switched)
         {
@@ -76,7 +95,7 @@ public class KillCam : MonoBehaviour
         {
             bool gone = arrow == null;
             bool stopped = arrowBody != null && elapsed > minAirTime &&
-                           arrowBody.linearVelocity.sqrMagnitude < restSpeed * restSpeed;
+                           (arrowBody.isKinematic || arrowBody.linearVelocity.sqrMagnitude < restSpeed * restSpeed);
 
             if (gone || stopped)
             {

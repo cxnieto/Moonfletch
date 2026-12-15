@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class MouseLook : MonoBehaviour
 {
@@ -8,34 +7,47 @@ public class MouseLook : MonoBehaviour
     [SerializeField] private AimReticle reticle;
 
     [SerializeField] private float sensitivity = 0.04f;
+    [SerializeField] private float stickDegreesPerSecond = 110f;
     [SerializeField] private float aimSensitivityScale = 0.45f;
     [SerializeField] private float yawLimit = 90f;
     [SerializeField] private float pitchLimit = 80f;
     [SerializeField] private float shakeAmplitude = 1.1f;
     [SerializeField] private float shakeFrequency = 1.4f;
+    [SerializeField] private float recoilDegrees = 1.6f;
+    [SerializeField] private float recoilRecovery = 9f;
 
     private float pitch;
     private float yaw;
     private float baseYaw;
     private float noiseSeed;
+    private float recoil;
+
+    private void OnEnable() => BowController.Released += AddRecoil;
+    private void OnDisable() => BowController.Released -= AddRecoil;
+
+    private void AddRecoil(float power) => recoil += recoilDegrees * Mathf.Lerp(0.4f, 1f, power);
 
     private void Start()
     {
         Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
         baseYaw = playerBody.localEulerAngles.y;
         noiseSeed = Random.value * 100f;
     }
 
     private void Update()
     {
-        if (GameManager.Instance != null && GameManager.Instance.GameOver) return;
-        if (KillCam.Instance != null && KillCam.Instance.IsActive) return;
-        if (Mouse.current == null) return;
+        GameManager gm = GameManager.Instance;
+        if (gm != null && (gm.GameOver || gm.Paused)) return;
+        bool watchingShot = KillCam.Instance != null && KillCam.Instance.IsActive;
 
-        float scale = sensitivity;
-        if (reticle != null && reticle.IsAiming) scale *= aimSensitivityScale;
+        float aimScale = reticle != null && reticle.IsAiming ? aimSensitivityScale : 1f;
+        float user = GameSettings.Sensitivity * aimScale;
 
-        Vector2 delta = Mouse.current.delta.ReadValue() * scale;
+        Vector2 delta = GameInput.LookMouse.ReadValue<Vector2>() * (sensitivity * user)
+                        + GameInput.LookStick.ReadValue<Vector2>() * (stickDegreesPerSecond * user * Time.deltaTime);
+        if (GameSettings.InvertY) delta.y = -delta.y;
+        if (watchingShot) delta = Vector2.zero;
 
         pitch = Mathf.Clamp(pitch - delta.y, -pitchLimit, pitchLimit);
         yaw = Mathf.Clamp(yaw + delta.x, -yawLimit, yawLimit);
@@ -45,7 +57,8 @@ public class MouseLook : MonoBehaviour
         if (aimPivot != null)
             aimPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
 
-        transform.localRotation = Quaternion.Euler(pitch, 0f, 0f) * ShakeOffset();
+        recoil = Mathf.MoveTowards(recoil, 0f, recoilRecovery * Time.deltaTime);
+        transform.localRotation = Quaternion.Euler(pitch - recoil, 0f, 0f) * ShakeOffset();
     }
 
     private Quaternion ShakeOffset()
