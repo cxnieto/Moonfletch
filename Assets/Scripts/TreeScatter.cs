@@ -21,13 +21,18 @@ public class TreeScatter : MonoBehaviour
     [SerializeField] private int seed = 12345;
     [SerializeField] private bool stripColliders = true;
 
-    private void Awake()
+    public void SetPrefabs(GameObject[] prefabs)
+    {
+        if (prefabs != null && prefabs.Length > 0) treePrefabs = prefabs;
+    }
+
+    private void Start()
     {
         if (treePrefabs == null || treePrefabs.Length == 0 || player == null || target == null)
             return;
 
         Random.State previousState = Random.state;
-        Random.InitState(seed);
+        Random.InitState(seed + StageSession.Index * 7919);
 
         Vector3 origin = player.position;
         Vector3 axis = target.position - origin;
