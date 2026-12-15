@@ -12,6 +12,8 @@ public class ArrowKillCamScale : MonoBehaviour
 
     private static ArrowKillCamScale current;
 
+    public Transform Model => model;
+
     private Vector3 baseScale;
     private Vector3 basePosition;
     private float blend;
