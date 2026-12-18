@@ -1,18 +1,20 @@
 MOONFLETCH
-Design, programming, procedural art, effects and sound: Christian Xavier Nieto
+A game by Christian Xavier Nieto
+
+Design, programming, models, shaders, UI art and sound: Christian Xavier Nieto
 
 Engine: Unity
 
-Original procedural content (made for this game)
-------------------------------------------------
-Bow, arrows, target stand, torches: procedural meshes generated in code
-Night sky, particles: custom shaders
+Made for this game
+------------------
+Bow, arrows, target, stand and torches: modeled in Blender
+Engraving look, night sky, particles: custom shaders
+UI panels, buttons, moons and ornaments: drawn for this game
 Sound effects: synthesized at runtime
-Menu art and app icon: generated in code
 
 Third-party assets
 ------------------
 Nature models (trees, rocks, plants): Kenney "Nature Kit" - CC0 1.0 (www.kenney.nl)
 Font "Cinzel": The Cinzel Project Authors - SIL Open Font License 1.1
-Font "Quattrocento Sans": Pablo Impallari - SIL Open Font License 1.1
+Font "Cormorant Garamond": The Cormorant Project Authors - SIL Open Font License 1.1
 Font "Liberation Sans" (TextMesh Pro default): SIL Open Font License 1.1

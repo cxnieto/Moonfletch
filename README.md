@@ -10,4 +10,6 @@ Controls: right click to focus, hold left click to draw, release to shoot. Esc p
 
 To build: open the project and use **Moonfletch > Build Windows**. Output goes to `Builds/Windows`.
 
-Nature models are from Kenney's Nature Kit (CC0). Fonts are Cinzel and Quattrocento Sans (OFL). Everything else, including the bow, arrows, sky and sounds, is generated in code. See `CREDITS.txt`.
+v2 redid the look as a two-tone engraving: a full-screen shader turns the lit scene into ink and paper hatching, the bow, arrows, target and torches were remodeled in Blender, and the menus became paper cards.
+
+Nature models are from Kenney's Nature Kit (CC0). Fonts are Cinzel and Cormorant Garamond (OFL). See `CREDITS.txt`.

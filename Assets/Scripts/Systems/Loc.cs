@@ -52,8 +52,8 @@ public static class Loc
         ["off"] = new[] { "Off", "No" },
         ["credits_body"] = new[]
         {
-            "Design, programming and sound\n<b>Christian Xavier Nieto</b>\n\nMade with Unity\n\nThird-party assets are listed in CREDITS.txt",
-            "Diseño, programación y sonido\n<b>Christian Xavier Nieto</b>\n\nHecho con Unity\n\nLos recursos de terceros están en CREDITS.txt"
+            "A game by\n<b>Christian Xavier Nieto</b>\n\nMade with Unity\n\nThird-party assets are listed in CREDITS.txt",
+            "Un juego de\n<b>Christian Xavier Nieto</b>\n\nHecho con Unity\n\nLos recursos de terceros están en CREDITS.txt"
         },
     };
 
