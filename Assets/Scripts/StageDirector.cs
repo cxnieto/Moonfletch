@@ -37,7 +37,7 @@ public class StageDirector : MonoBehaviour
 
         Ambience.Install(index, stage, target, forward);
         PropScatter.Install(1000 + index * 7919, player, target);
-        ProceduralBow.Attach(view, FindFirstObjectByType<BowController>(), FindFirstObjectByType<AimReticle>());
+        BowRig.Attach(view, FindFirstObjectByType<BowController>(), FindFirstObjectByType<AimReticle>());
 
         AudioDirector.SetWind(WindManager.Instance != null ? WindManager.Instance.Strength01 : 0f);
     }

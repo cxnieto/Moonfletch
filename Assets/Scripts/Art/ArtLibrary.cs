@@ -13,6 +13,8 @@ public static class ArtLibrary
     public const string Glow = "ParticleGlow";
     public const string Soft = "ParticleSoft";
     public const string Sky = "NightSky";
+    public const string Palette = "Palette";
+    public const string PaletteGlow = "PaletteGlow";
 
     private static readonly Dictionary<string, Material> Cache = new();
 

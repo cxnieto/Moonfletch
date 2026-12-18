@@ -163,15 +163,11 @@ public class Ambience : MonoBehaviour
     {
         if (Physics.Raycast(basePosition + Vector3.up * 5f, Vector3.down, out RaycastHit hit, 20f)) basePosition = hit.point;
 
-        var torch = new GameObject("Torch");
-        torch.transform.SetParent(transform, false);
+        GameObject torch = Instantiate(Resources.Load<GameObject>("Models/Torch"), transform, false);
+        torch.name = "Torch";
         torch.transform.position = basePosition;
-
-        var builder = new MeshBuilder(2);
-        builder.Tube(new List<Vector3> { Vector3.zero, new(0f, 1.7f, 0f) }, new List<float> { 0.05f, 0.035f }, 8, 0);
-        builder.Tube(new List<Vector3> { new(0f, 1.62f, 0f), new(0f, 1.82f, 0f) }, new List<float> { 0.07f, 0.11f }, 10, 1);
-        torch.AddComponent<MeshFilter>().sharedMesh = builder.Build("Torch");
-        torch.AddComponent<MeshRenderer>().sharedMaterials = ArtLibrary.Get(ArtLibrary.WoodDark, ArtLibrary.Metal);
+        torch.transform.rotation = Quaternion.Euler(0f, index * 47f, 0f);
+        foreach (Renderer r in torch.GetComponentsInChildren<Renderer>()) r.sharedMaterial = ArtLibrary.Get(ArtLibrary.Palette);
 
         Vector3 flamePosition = basePosition + Vector3.up * 1.86f;
         Fx.Create("Flame", flamePosition, Quaternion.LookRotation(Vector3.up), new Fx.Spec
@@ -202,26 +198,23 @@ public class Ambience : MonoBehaviour
 
     public static void BuildStand(Transform root, Transform face, Vector3 forward, float diameter)
     {
-        Vector3 center = face.position;
-        Vector3 right = Vector3.Cross(Vector3.up, forward).normalized;
-        Vector3 back = forward * 0.06f;
-        float top = center.y + diameter * 0.38f;
+        if (face.TryGetComponent(out MeshRenderer flat)) flat.enabled = false;
+        Quaternion facing = Quaternion.LookRotation(forward);
+        Material palette = ArtLibrary.Get(ArtLibrary.Palette);
 
-        var builder = new MeshBuilder(1);
-        void Leg(Vector3 from, Vector3 to) =>
-            builder.Tube(new List<Vector3> { root.InverseTransformPoint(from), root.InverseTransformPoint(to) },
-                         new List<float> { 0.045f, 0.035f }, 6, 0);
+        Transform Place(string model, Vector3 offset, Vector3 scale, Material material)
+        {
+            GameObject go = Instantiate(Resources.Load<GameObject>("Models/" + model), root, false);
+            go.name = model;
+            go.transform.SetPositionAndRotation(face.position + facing * offset, facing);
+            go.transform.localScale = scale;
+            foreach (Renderer r in go.GetComponentsInChildren<Renderer>()) r.sharedMaterial = material;
+            return go.transform;
+        }
 
-        Vector3 groundCenter = new Vector3(center.x, 0f, center.z);
-        Leg(groundCenter + right * diameter * 0.42f + back, center + right * 0.08f + back + Vector3.up * (top - center.y));
-        Leg(groundCenter - right * diameter * 0.42f + back, center - right * 0.08f + back + Vector3.up * (top - center.y));
-        Leg(groundCenter + forward * (0.9f + diameter * 0.2f), center + back * 1.5f + Vector3.up * (top - center.y - 0.1f));
-        Leg(groundCenter + right * diameter * 0.32f + back + Vector3.up * 0.6f, groundCenter - right * diameter * 0.32f + back + Vector3.up * 0.6f);
-
-        var stand = new GameObject("TargetStand");
-        stand.transform.SetParent(root, false);
-        stand.AddComponent<MeshFilter>().sharedMesh = builder.Build("TargetStand");
-        stand.AddComponent<MeshRenderer>().sharedMaterial = ArtLibrary.Get(ArtLibrary.WoodDark);
+        Place("TargetFace", Vector3.zero, new Vector3(diameter, diameter, 1f), ArtLibrary.Get(ArtLibrary.PaletteGlow));
+        Place("TargetStand", Vector3.zero, Vector3.one, palette);
+        Place("TargetShelf", new Vector3(0f, -diameter * 0.56f - 0.06f, -0.05f), Vector3.one, palette);
     }
 
     private void Update()
