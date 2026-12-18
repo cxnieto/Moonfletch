@@ -1,9 +1,12 @@
 using System.IO;
+using System.Reflection;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 
 public static class MoonfletchArt
@@ -43,6 +46,50 @@ public static class MoonfletchArt
             m.SetFloat("_Softness", 0.6f);
         });
         Create("NightSky", "Moonfletch/NightSky", null);
+        Create("Palette", "Universal Render Pipeline/Lit", m =>
+        {
+            m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Palette.png"));
+            m.SetColor("_BaseColor", Color.white);
+            m.SetFloat("_Smoothness", 0.05f);
+            m.enableInstancing = true;
+        });
+        Create("PaletteGlow", "Universal Render Pipeline/Lit", m =>
+        {
+            var palette = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Palette.png");
+            m.SetTexture("_BaseMap", palette);
+            m.SetTexture("_EmissionMap", palette);
+            m.SetColor("_EmissionColor", Color.white * 0.45f);
+            m.EnableKeyword("_EMISSION");
+            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            m.SetFloat("_Smoothness", 0.05f);
+        });
+        Create("Engraving", "Moonfletch/Engraving", null);
+        Engrave();
+        AssetDatabase.SaveAssets();
+    }
+
+    [MenuItem("Moonfletch/Apply Engraving")]
+    public static void Engrave()
+    {
+        var data = AssetDatabase.LoadAssetAtPath<UniversalRendererData>("Assets/Settings/PC_Renderer.asset");
+        var material = AssetDatabase.LoadAssetAtPath<Material>($"{ArtFolder}/Engraving.mat");
+        if (data == null || material == null) return;
+
+        if (data.rendererFeatures.Exists(f => f is FullScreenPassRendererFeature { name: "Engraving" })) return;
+
+        var feature = ScriptableObject.CreateInstance<FullScreenPassRendererFeature>();
+        feature.name = "Engraving";
+        feature.injectionPoint = FullScreenPassRendererFeature.InjectionPoint.AfterRenderingPostProcessing;
+        feature.fetchColorBuffer = true;
+        feature.requirements = ScriptableRenderPassInput.Depth | ScriptableRenderPassInput.Normal;
+        feature.passMaterial = material;
+        feature.passIndex = 0;
+
+        AssetDatabase.AddObjectToAsset(feature, data);
+        data.rendererFeatures.Add(feature);
+        typeof(ScriptableRendererData).GetMethod("ValidateRendererFeatures", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)?.Invoke(data, null);
+        data.SetDirty();
+        EditorUtility.SetDirty(data);
         AssetDatabase.SaveAssets();
     }
 
