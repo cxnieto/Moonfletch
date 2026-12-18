@@ -8,30 +8,36 @@ using UnityEngine.UI;
 
 public static class UiKit
 {
-    public static readonly Color PanelColor = new(0.045f, 0.055f, 0.11f, 0.95f);
-    public static readonly Color PanelEdge = new(1f, 0.82f, 0.45f, 0.7f);
-    public static readonly Color Scrim = new(0.01f, 0.015f, 0.04f, 0.6f);
-    public static readonly Color ButtonColor = new(0.13f, 0.15f, 0.26f, 1f);
-    public static readonly Color ButtonHover = new(0.24f, 0.24f, 0.42f, 1f);
-    public static readonly Color Cream = new(0.98f, 0.94f, 0.85f, 1f);
-    public static readonly Color Gold = new(1f, 0.82f, 0.45f, 1f);
-    public static readonly Color Muted = new(0.66f, 0.68f, 0.78f, 1f);
-    public static readonly Color MoonOff = new(1f, 1f, 1f, 0.14f);
+    public static readonly Color Ink = new(0.09f, 0.094f, 0.165f, 1f);
+    public static readonly Color Paper = new(0.914f, 0.886f, 0.8f, 1f);
+    public static readonly Color Faded = new(0.09f, 0.094f, 0.165f, 0.62f);
+    public static readonly Color Scrim = new(0.09f, 0.094f, 0.165f, 0.72f);
 
     private static Sprite disc;
     private static Sprite rounded;
     private static TMP_FontAsset titleFont;
     private static TMP_FontAsset bodyFont;
+    private static TMP_FontAsset italicFont;
     private static bool fontsLoaded;
+    private static readonly Dictionary<string, Sprite> Sprites = new();
 
     public static TMP_FontAsset TitleFont { get { LoadFonts(); return titleFont; } }
     public static TMP_FontAsset BodyFont { get { LoadFonts(); return bodyFont; } }
+    public static TMP_FontAsset ItalicFont { get { LoadFonts(); return italicFont; } }
+
+    public static Sprite Ui(string name)
+    {
+        if (!Sprites.TryGetValue(name, out Sprite sprite) || sprite == null)
+            Sprites[name] = sprite = Resources.Load<Sprite>("Ui/" + name);
+        return sprite;
+    }
 
     private static void LoadFonts()
     {
         if (fontsLoaded) return;
         fontsLoaded = true;
-        bodyFont = CreateFont("Fonts/QuattrocentoSans-Regular", null);
+        bodyFont = CreateFont("Fonts/CormorantGaramond-SemiBold", null);
+        italicFont = CreateFont("Fonts/CormorantGaramond-MediumItalic", bodyFont);
         titleFont = CreateFont("Fonts/Cinzel", bodyFont);
     }
 
@@ -166,26 +172,35 @@ public static class UiKit
         return image;
     }
 
-    public static Image Panel(GameObject target, Color color, bool edge = true)
+    public static Image Panel(GameObject target)
     {
         var image = target.AddComponent<Image>();
-        image.sprite = Rounded;
+        image.sprite = Ui("panel");
         image.type = Image.Type.Sliced;
-        image.color = color;
-        if (edge)
-        {
-            RectTransform line = Node("Edge", target.transform);
-            line.anchorMin = new Vector2(0f, 1f);
-            line.anchorMax = new Vector2(1f, 1f);
-            line.pivot = new Vector2(0.5f, 1f);
-            line.offsetMin = new Vector2(24f, -3f);
-            line.offsetMax = new Vector2(-24f, 0f);
-            line.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            var accent = line.gameObject.AddComponent<Image>();
-            accent.color = PanelEdge;
-            accent.raycastTarget = false;
-        }
+        image.pixelsPerUnitMultiplier = 2f;
         return image;
+    }
+
+    public static Image Ornament(Transform parent, float width = 360f)
+    {
+        RectTransform rect = Node("Ornament", parent);
+        var image = rect.gameObject.AddComponent<Image>();
+        image.sprite = Ui("ornament");
+        image.preserveAspect = true;
+        image.raycastTarget = false;
+        var element = rect.gameObject.AddComponent<LayoutElement>();
+        element.preferredHeight = width * 60f / 640f;
+        element.preferredWidth = width;
+        return image;
+    }
+
+    public static TMP_Text Float(TMP_Text text)
+    {
+        text.color = Paper;
+        text.fontMaterial.EnableKeyword(ShaderUtilities.Keyword_Outline);
+        text.outlineColor = Ink;
+        text.outlineWidth = 0.22f;
+        return text;
     }
 
     public static RectTransform Column(Transform parent, float width, float spacing = 16f, bool background = true)
@@ -193,7 +208,7 @@ public static class UiKit
         RectTransform rect = Anchored(parent, new Vector2(0.5f, 0.5f), new Vector2(width, 0f));
         rect.name = "Column";
 
-        if (background) Panel(rect.gameObject, PanelColor);
+        if (background) Panel(rect.gameObject);
 
         var layout = rect.gameObject.AddComponent<VerticalLayoutGroup>();
         layout.padding = new RectOffset(52, 52, 44, 44);
@@ -212,11 +227,11 @@ public static class UiKit
     }
 
     public static TMP_Text Label(Transform parent, string text, float size, Color color,
-                                 TextAlignmentOptions alignment = TextAlignmentOptions.Center, float height = -1f, bool title = false)
+                                 TextAlignmentOptions alignment = TextAlignmentOptions.Center, float height = -1f, bool title = false, bool italic = false)
     {
         RectTransform rect = Node("Text", parent);
         var label = rect.gameObject.AddComponent<TextMeshProUGUI>();
-        TMP_FontAsset font = title ? TitleFont : BodyFont;
+        TMP_FontAsset font = title ? TitleFont : italic ? ItalicFont : BodyFont;
         if (font != null) label.font = font;
         label.text = text;
         label.fontSize = size;
@@ -230,38 +245,40 @@ public static class UiKit
         return label;
     }
 
-    public static TMP_Text Title(Transform parent, string text) =>
-        Label(parent, text, 58f, Gold, TextAlignmentOptions.Center, 86f, true);
+    public static TMP_Text Title(Transform parent, string text)
+    {
+        TMP_Text title = Label(parent, text, 58f, Ink, TextAlignmentOptions.Center, 76f, true);
+        Ornament(parent);
+        return title;
+    }
 
     public static void Style(TMP_Text text, bool title)
     {
         if (text == null) return;
         TMP_FontAsset font = title ? TitleFont : BodyFont;
         if (font != null) text.font = font;
+        Float(text);
     }
 
     public static Button MakeButton(Transform parent, string label, Action onClick, float height = 68f)
     {
         RectTransform rect = Node("Button", parent);
-        Image image = Panel(rect.gameObject, Color.white, false);
+        var image = rect.gameObject.AddComponent<Image>();
+        image.sprite = Ui("button");
+        image.type = Image.Type.Sliced;
+        image.pixelsPerUnitMultiplier = 2f;
 
         var button = rect.gameObject.AddComponent<Button>();
-        ColorBlock colors = button.colors;
-        colors.normalColor = ButtonColor;
-        colors.highlightedColor = ButtonHover;
-        colors.selectedColor = ButtonHover;
-        colors.pressedColor = Gold;
-        colors.disabledColor = new Color(0.1f, 0.1f, 0.14f, 0.7f);
-        colors.colorMultiplier = 1f;
-        colors.fadeDuration = 0.08f;
-        button.colors = colors;
+        button.transition = Selectable.Transition.SpriteSwap;
+        Sprite on = Ui("button_on");
+        button.spriteState = new SpriteState { highlightedSprite = on, selectedSprite = on, pressedSprite = on };
         button.targetGraphic = image;
 
         var element = rect.gameObject.AddComponent<LayoutElement>();
         element.preferredHeight = height;
         element.minHeight = height;
 
-        TMP_Text text = Label(rect, label, 30f, Cream, TextAlignmentOptions.Center, -1f, true);
+        TMP_Text text = Label(rect, label, 28f, Ink, TextAlignmentOptions.Center, -1f, true);
         Stretch((RectTransform)text.transform);
 
         rect.gameObject.AddComponent<ButtonFx>();
@@ -291,7 +308,7 @@ public static class UiKit
         layout.childForceExpandHeight = false;
         row.gameObject.AddComponent<LayoutElement>().preferredHeight = 60f;
 
-        TMP_Text text = Label(row, label, 30f, Cream, TextAlignmentOptions.Left);
+        TMP_Text text = Label(row, label, 32f, Ink, TextAlignmentOptions.Left);
         text.GetComponent<LayoutElement>().preferredWidth = 300f;
 
         GameObject sliderObject = DefaultControls.CreateSlider(new DefaultControls.Resources());
@@ -303,13 +320,13 @@ public static class UiKit
         foreach (Image image in sliderObject.GetComponentsInChildren<Image>())
         {
             bool handle = image.name == "Handle";
-            image.sprite = handle ? Disc : Rounded;
+            image.sprite = handle ? Ui("moon_on") : Rounded;
             image.type = handle ? Image.Type.Simple : Image.Type.Sliced;
             image.color = image.name switch
             {
-                "Fill" => Gold,
-                "Handle" => Cream,
-                _ => MoonOff
+                "Fill" => Ink,
+                "Handle" => Color.white,
+                _ => Faded * new Color(1f, 1f, 1f, 0.35f)
             };
         }
 
@@ -338,8 +355,7 @@ public static class UiKit
             RectTransform moon = Node(i < filled ? "MoonOn" : "MoonOff", row);
             moon.sizeDelta = Vector2.one * size;
             var image = moon.gameObject.AddComponent<Image>();
-            image.sprite = Disc;
-            image.color = i < filled ? Gold : MoonOff;
+            image.sprite = Ui(i < filled ? "moon_on" : "moon_off");
             image.raycastTarget = false;
         }
         return row;

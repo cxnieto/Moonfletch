@@ -49,7 +49,7 @@ public class MenuSky : MonoBehaviour
     private void Create(RectTransform root)
     {
         Image background = UiKit.Fill(root, Color.white);
-        background.sprite = UiKit.VerticalGradient(new Color(0.015f, 0.025f, 0.08f), new Color(0.16f, 0.12f, 0.28f));
+        background.sprite = UiKit.VerticalGradient(UiKit.Ink, new Color(0.16f, 0.165f, 0.25f));
 
         var random = new System.Random(7);
         float Next() => (float)random.NextDouble();
@@ -57,25 +57,30 @@ public class MenuSky : MonoBehaviour
         for (int i = 0; i < 140; i++)
         {
             float size = 1.5f + Next() * 3.5f;
-            Image star = Dot(root, new Vector2(Next(), 0.22f + Next() * 0.78f), Vector2.one * size, Color.white);
+            Image star = Dot(root, new Vector2(Next(), 0.22f + Next() * 0.78f), Vector2.one * size, UiKit.Paper);
             stars.Add(star);
             starPhase.Add(Next() * 10f);
         }
 
         Vector2 moonAnchor = new Vector2(0.86f, 0.8f);
-        glow = Dot(root, moonAnchor, Vector2.one * 520f, new Color(1f, 0.85f, 0.55f, 0.08f));
-        Dot(root, moonAnchor, Vector2.one * 300f, new Color(1f, 0.88f, 0.6f, 0.1f));
-        Dot(root, moonAnchor, Vector2.one * 190f, new Color(1f, 0.92f, 0.74f, 1f));
-        Dot(root, moonAnchor + new Vector2(-0.012f, 0.012f), Vector2.one * 40f, new Color(0.88f, 0.78f, 0.6f, 0.45f));
-        Dot(root, moonAnchor + new Vector2(0.015f, -0.018f), Vector2.one * 26f, new Color(0.88f, 0.78f, 0.6f, 0.4f));
+        glow = Dot(root, moonAnchor, Vector2.one * 520f, new Color(0.914f, 0.886f, 0.8f, 0.08f));
+        Dot(root, moonAnchor, Vector2.one * 300f, new Color(0.914f, 0.886f, 0.8f, 0.12f));
+        Dot(root, moonAnchor, Vector2.one * 190f, UiKit.Paper);
+        Dot(root, moonAnchor + new Vector2(-0.012f, 0.012f), Vector2.one * 40f, new Color(0.09f, 0.094f, 0.165f, 0.3f));
+        Dot(root, moonAnchor + new Vector2(0.015f, -0.018f), Vector2.one * 26f, new Color(0.09f, 0.094f, 0.165f, 0.25f));
 
-        Ridge(root, random, 0.2f, new Color(0.07f, 0.08f, 0.16f, 1f), 60, 140f, 260f);
-        Ridge(root, random, 0.06f, new Color(0.02f, 0.025f, 0.05f, 1f), 46, 200f, 380f);
+        Ridge(root, random, 0.2f, new Color(0.2f, 0.205f, 0.29f, 1f), 60, 140f, 260f);
+        Ridge(root, random, 0.06f, UiKit.Ink, 46, 200f, 380f);
+
+        Image hatch = UiKit.Fill(root, new Color(0.09f, 0.094f, 0.165f, 0.6f));
+        hatch.sprite = UiKit.Ui("hatch");
+        hatch.type = Image.Type.Tiled;
+        hatch.pixelsPerUnitMultiplier = 1.4f;
 
         for (int i = 0; i < 26; i++)
         {
             var anchor = new Vector2(Next(), 0.05f + Next() * 0.3f);
-            Image fly = Dot(root, anchor, Vector2.one * (6f + Next() * 6f), new Color(1f, 0.92f, 0.5f, 0.9f));
+            Image fly = Dot(root, anchor, Vector2.one * (6f + Next() * 6f), UiKit.Paper);
             fireflies.Add(fly.rectTransform);
             fireflyOrigin.Add(anchor);
         }

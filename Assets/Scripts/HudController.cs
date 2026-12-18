@@ -41,6 +41,7 @@ public class HudController : MonoBehaviour
         UiKit.Style(arrowsText, true);
         UiKit.Style(windText, false);
         if (windText != null) windText.textWrappingMode = TextWrappingModes.NoWrap;
+        if (powerBarFill != null) powerBarFill.color = UiKit.Paper;
         if (GameManager.Instance != null) arrows = GameManager.Instance.ArrowsLeft;
         Refresh();
     }

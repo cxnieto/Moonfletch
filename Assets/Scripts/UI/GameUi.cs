@@ -46,25 +46,26 @@ public class GameUi : MonoBehaviour
         string details = $"{stage.distance:0} m   ·   {(WindManager.Instance != null ? WindManager.Instance.Describe() : Loc.T("wind_calm"))}";
         if (stage.Moves) details += $"   ·   {Loc.T("moving")}";
         TMP_Text bannerText = UiKit.Label(banner,
-            $"<size=55%>{Loc.F("stage_n", StageSession.Index + 1)}</size>\n{stage.title}\n<size=40%><color=#E8E0D0>{details}</color></size>",
-            80f, UiKit.Gold, TextAlignmentOptions.Center, -1f, true);
+            $"<size=50%>{Loc.F("stage_n", StageSession.Index + 1)}</size>\n{stage.title}\n<size=40%>{details}</size>",
+            80f, UiKit.Paper, TextAlignmentOptions.Center, -1f, true);
+        UiKit.Float(bannerText);
         UiKit.Stretch((RectTransform)bannerText.transform);
         bannerTimer = bannerDuration;
 
         RectTransform hint = UiKit.Anchored(canvas.transform, new Vector2(0.5f, 0.06f), new Vector2(1600f, 60f));
         hintGroup = UiKit.Group(hint);
-        TMP_Text hintText = UiKit.Label(hint, Loc.T(GameInput.UsingGamepad ? "controls_pad" : "controls"), 28f, UiKit.Cream);
+        TMP_Text hintText = UiKit.Float(UiKit.Label(hint, Loc.T(GameInput.UsingGamepad ? "controls_pad" : "controls"), 30f, UiKit.Paper));
         UiKit.Stretch((RectTransform)hintText.transform);
         hintTimer = hintDuration;
 
         RectTransform toastRect = UiKit.Anchored(canvas.transform, new Vector2(0.5f, 0.62f), new Vector2(1000f, 160f));
         toastGroup = UiKit.Group(toastRect);
         toastGroup.alpha = 0f;
-        toast = UiKit.Label(toastRect, string.Empty, 64f, UiKit.Gold, TextAlignmentOptions.Center, -1f, true);
+        toast = UiKit.Float(UiKit.Label(toastRect, string.Empty, 64f, UiKit.Paper, TextAlignmentOptions.Center, -1f, true));
         UiKit.Stretch((RectTransform)toast.transform);
 
         RectTransform skipRect = UiKit.Anchored(canvas.transform, new Vector2(0.88f, 0.08f), new Vector2(520f, 50f));
-        skipHint = UiKit.Label(skipRect, string.Empty, 26f, UiKit.Cream, TextAlignmentOptions.Right);
+        skipHint = UiKit.Float(UiKit.Label(skipRect, string.Empty, 28f, UiKit.Paper, TextAlignmentOptions.Right));
         UiKit.Stretch((RectTransform)skipHint.transform);
 
         reticle = FindFirstObjectByType<AimReticle>();
@@ -72,14 +73,14 @@ public class GameUi : MonoBehaviour
         crosshairGroup = UiKit.Group(crosshair);
         Image dot = UiKit.Anchored(crosshair, new Vector2(0.5f, 0.5f), Vector2.one * 6f).gameObject.AddComponent<Image>();
         dot.sprite = UiKit.Disc;
-        dot.color = new Color(1f, 0.95f, 0.85f, 0.9f);
+        dot.color = UiKit.Paper;
         for (int i = 0; i < ticks.Length; i++)
         {
             ticks[i] = UiKit.Anchored(crosshair, new Vector2(0.5f, 0.5f), new Vector2(3f, 14f));
             ticks[i].localRotation = Quaternion.Euler(0f, 0f, i * 90f);
             Image tick = ticks[i].gameObject.AddComponent<Image>();
             tick.sprite = UiKit.Rounded;
-            tick.color = new Color(1f, 0.95f, 0.85f, 0.8f);
+            tick.color = UiKit.Paper;
             tick.raycastTarget = false;
         }
     }
@@ -191,16 +192,16 @@ public class GameUi : MonoBehaviour
         GameManager gm = GameManager.Instance;
 
         string title = result.allClear ? Loc.T("all_clear") : Loc.T(result.moons > 0 ? "stage_clear" : "try_again");
-        UiKit.Label(column, Loc.F("stage_n", result.stage + 1), 28f, UiKit.Muted);
+        UiKit.Label(column, Loc.F("stage_n", result.stage + 1), 28f, UiKit.Faded, TextAlignmentOptions.Center, -1f, true);
         UiKit.Title(column, title);
         RectTransform moons = UiKit.Moons(column, result.moons, 3, 64f);
-        TMP_Text score = UiKit.Label(column, Loc.F("final_score", 0), 48f, UiKit.Cream, TextAlignmentOptions.Center, -1f, true);
+        TMP_Text score = UiKit.Label(column, Loc.F("final_score", 0), 48f, UiKit.Ink, TextAlignmentOptions.Center, -1f, true);
         column.gameObject.AddComponent<ResultReveal>().Begin(moons, score, result.score);
-        UiKit.Label(column, result.newRecord ? Loc.T("new_record") : Loc.F("best", result.best), 30f,
-            result.newRecord ? UiKit.Gold : UiKit.Muted);
+        UiKit.Label(column, result.newRecord ? Loc.T("new_record") : Loc.F("best", result.best), 32f,
+            result.newRecord ? UiKit.Ink : UiKit.Faded, TextAlignmentOptions.Center, -1f, false, true);
 
-        if (result.allClear) UiKit.Label(column, Loc.T("all_clear_body"), 26f, UiKit.Cream, TextAlignmentOptions.Center, 80f);
-        else if (result.moons == 0) UiKit.Label(column, Loc.T("need_moon"), 26f, UiKit.Muted, TextAlignmentOptions.Center, 70f);
+        if (result.allClear) UiKit.Label(column, Loc.T("all_clear_body"), 28f, UiKit.Ink, TextAlignmentOptions.Center, 80f);
+        else if (result.moons == 0) UiKit.Label(column, Loc.T("need_moon"), 28f, UiKit.Faded, TextAlignmentOptions.Center, 70f);
 
         Button primary = null;
         if (result.moons > 0 && result.hasNext) primary = UiKit.MakeButton(column, Loc.T("next"), gm.NextStage);

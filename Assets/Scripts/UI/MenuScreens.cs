@@ -18,7 +18,7 @@ public class MenuScreens : MonoBehaviour
         AudioDirector.SetWind(0f);
 
         RectTransform version = UiKit.Anchored(canvas.transform, new Vector2(0.97f, 0.03f), new Vector2(300f, 40f));
-        TMP_Text versionText = UiKit.Label(version, $"v{Application.version}", 22f, UiKit.Muted, TextAlignmentOptions.Right);
+        TMP_Text versionText = UiKit.Float(UiKit.Label(version, $"v{Application.version}", 22f, UiKit.Paper, TextAlignmentOptions.Right));
         UiKit.Stretch((RectTransform)versionText.transform);
 
         if (StageSession.OpenStagesOnMenu)
@@ -50,19 +50,20 @@ public class MenuScreens : MonoBehaviour
     private void ShowMain()
     {
         RectTransform root = NewScreen("Main");
-        RectTransform column = UiKit.Column(root, 900f, 18f, false);
+        RectTransform column = UiKit.Column(root, 640f, 16f);
+        column.anchorMin = column.anchorMax = new Vector2(0.22f, 0.5f);
 
-        TMP_Text title = UiKit.Label(column, "MOONFLETCH", 110f, UiKit.Gold, TextAlignmentOptions.Center, 150f, true);
-        title.fontStyle = FontStyles.Bold;
-        title.characterSpacing = 8f;
+        TMP_Text title = UiKit.Label(column, "MOONFLETCH", 76f, UiKit.Ink, TextAlignmentOptions.Center, 96f, true);
+        title.characterSpacing = 4f;
         title.textWrappingMode = TextWrappingModes.NoWrap;
-        UiKit.Label(column, Loc.T("tagline"), 32f, UiKit.Cream, TextAlignmentOptions.Center, 50f);
+        UiKit.Ornament(column);
+        UiKit.Label(column, Loc.T("tagline"), 34f, UiKit.Ink, TextAlignmentOptions.Center, 48f, false, true);
 
         int count = StageSession.Count;
-        UiKit.Label(column, Loc.F("moons_total", Progress.TotalMoons(count), count * 3), 26f, UiKit.Muted, TextAlignmentOptions.Center, 60f);
+        UiKit.Label(column, Loc.F("moons_total", Progress.TotalMoons(count), count * 3), 26f, UiKit.Faded, TextAlignmentOptions.Center, 46f);
 
         bool started = Progress.Unlocked > 0 || Progress.Best(0) > 0;
-        Button play = UiKit.MakeButton(column, Loc.T(started ? "continue" : "play"), controller.PlayGame, 80f);
+        Button play = UiKit.MakeButton(column, Loc.T(started ? "continue" : "play"), controller.PlayGame);
         UiKit.MakeButton(column, Loc.T("stages"), ShowStages);
         UiKit.MakeButton(column, Loc.T("settings"), ShowSettings);
         UiKit.MakeButton(column, Loc.T("credits"), ShowCredits);
@@ -96,7 +97,7 @@ public class MenuScreens : MonoBehaviour
             bool locked = index > Progress.Unlocked;
             string subtitle = locked ? Loc.T("locked") : stages[index].title;
 
-            Button button = UiKit.MakeButton(gridRect, $"<size=46>{index + 1}</size>\n<size=22>{subtitle}</size>",
+            Button button = UiKit.MakeButton(gridRect, $"<size=46>{index + 1}</size>\n<font=\"{UiKit.BodyFont.name}\"><size=26>{subtitle}</size></font>",
                 () => controller.PlayStage(index), 150f);
             button.interactable = !locked;
 
@@ -129,7 +130,7 @@ public class MenuScreens : MonoBehaviour
         UiKit.Fill(root, UiKit.Scrim);
         RectTransform column = UiKit.Column(root, 900f);
         UiKit.Title(column, Loc.T("credits"));
-        UiKit.Label(column, Loc.T("credits_body"), 30f, UiKit.Cream, TextAlignmentOptions.Center, 300f);
+        UiKit.Label(column, Loc.T("credits_body"), 32f, UiKit.Ink, TextAlignmentOptions.Center, 300f);
         UiKit.Select(UiKit.MakeButton(column, Loc.T("back"), ShowMain));
     }
 }
