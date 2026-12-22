@@ -52,7 +52,7 @@ public class GameUi : MonoBehaviour
         UiKit.Stretch((RectTransform)bannerText.transform);
         bannerTimer = bannerDuration;
 
-        RectTransform hint = UiKit.Anchored(canvas.transform, new Vector2(0.5f, 0.06f), new Vector2(1600f, 60f));
+        RectTransform hint = UiKit.Anchored(canvas.transform, new Vector2(0.5f, 0.13f), new Vector2(1600f, 60f));
         hintGroup = UiKit.Group(hint);
         TMP_Text hintText = UiKit.Float(UiKit.Label(hint, Loc.T(GameInput.UsingGamepad ? "controls_pad" : "controls"), 30f, UiKit.Paper));
         UiKit.Stretch((RectTransform)hintText.transform);
@@ -64,7 +64,7 @@ public class GameUi : MonoBehaviour
         toast = UiKit.Float(UiKit.Label(toastRect, string.Empty, 64f, UiKit.Paper, TextAlignmentOptions.Center, -1f, true));
         UiKit.Stretch((RectTransform)toast.transform);
 
-        RectTransform skipRect = UiKit.Anchored(canvas.transform, new Vector2(0.88f, 0.08f), new Vector2(520f, 50f));
+        RectTransform skipRect = UiKit.Anchored(canvas.transform, new Vector2(0.84f, 0.08f), new Vector2(520f, 50f));
         skipHint = UiKit.Float(UiKit.Label(skipRect, string.Empty, 28f, UiKit.Paper, TextAlignmentOptions.Right));
         UiKit.Stretch((RectTransform)skipHint.transform);
 

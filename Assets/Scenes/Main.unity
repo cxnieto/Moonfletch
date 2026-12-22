@@ -5535,10 +5535,10 @@ MonoBehaviour:
   minRadius: 0.0001
   maxRadius: 0.14
   vignetteSoftness: 0.06
-  vignetteColor: {r: 1, g: 1, b: 1, a: 1}
+  vignetteColor: {r: 0.09, g: 0.094, b: 0.165, a: 1}
   idleDarkness: 0
-  aimDarkness: 0.1
-  focusedDarkness: 0.4
+  aimDarkness: 0.35
+  focusedDarkness: 0.75
   fadeTime: 0.18
   aimVolume: {fileID: 1753068454}
   focusDistance: 25

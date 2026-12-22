@@ -41,9 +41,32 @@ public class HudController : MonoBehaviour
         UiKit.Style(arrowsText, true);
         UiKit.Style(windText, false);
         if (windText != null) windText.textWrappingMode = TextWrappingModes.NoWrap;
+        Pin(hudRoot != null ? hudRoot.transform : null, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        Pin(scoreText, new Vector2(0f, 1f), new Vector2(60f, -44f), TextAlignmentOptions.TopLeft);
+        Pin(arrowsText, new Vector2(1f, 1f), new Vector2(-60f, -44f), TextAlignmentOptions.TopRight);
+        Pin(windText, new Vector2(0.5f, 1f), new Vector2(0f, -48f), TextAlignmentOptions.Top);
+        foreach (Image bar in hudRoot != null ? hudRoot.GetComponentsInChildren<Image>(true) : new Image[0])
+            if (bar.name.StartsWith("PowerBar")) Pin(bar.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 60f), new Vector2(300f, 24f));
         if (powerBarFill != null) powerBarFill.color = UiKit.Paper;
         if (GameManager.Instance != null) arrows = GameManager.Instance.ArrowsLeft;
         Refresh();
+    }
+
+    private static void Pin(TMP_Text text, Vector2 corner, Vector2 offset, TextAlignmentOptions alignment)
+    {
+        if (text == null) return;
+        text.alignment = alignment;
+        text.rectTransform.pivot = corner;
+        Pin(text.transform, corner, corner, offset, new Vector2(700f, 60f));
+    }
+
+    private static void Pin(Transform target, Vector2 min, Vector2 max, Vector2 offset, Vector2 size)
+    {
+        if (target is not RectTransform rect) return;
+        rect.anchorMin = min;
+        rect.anchorMax = max;
+        rect.sizeDelta = size;
+        rect.anchoredPosition = offset;
     }
 
     private void Update()

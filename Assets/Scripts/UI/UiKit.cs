@@ -197,9 +197,7 @@ public static class UiKit
     public static TMP_Text Float(TMP_Text text)
     {
         text.color = Paper;
-        text.fontMaterial.EnableKeyword(ShaderUtilities.Keyword_Outline);
-        text.outlineColor = Ink;
-        text.outlineWidth = 0.22f;
+        text.gameObject.AddComponent<TextPlate>();
         return text;
     }
 

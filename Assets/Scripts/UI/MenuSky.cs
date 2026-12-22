@@ -6,7 +6,7 @@ public class MenuSky : MonoBehaviour
 {
     private readonly List<Image> stars = new();
     private readonly List<float> starPhase = new();
-    private readonly List<RectTransform> fireflies = new();
+    private readonly List<Image> fireflies = new();
     private readonly List<Vector2> fireflyOrigin = new();
     private Image glow;
     private static Sprite pine;
@@ -81,7 +81,7 @@ public class MenuSky : MonoBehaviour
         {
             var anchor = new Vector2(Next(), 0.05f + Next() * 0.3f);
             Image fly = Dot(root, anchor, Vector2.one * (6f + Next() * 6f), UiKit.Paper);
-            fireflies.Add(fly.rectTransform);
+            fireflies.Add(fly);
             fireflyOrigin.Add(anchor);
         }
     }
@@ -133,9 +133,9 @@ public class MenuSky : MonoBehaviour
             Vector2 o = fireflyOrigin[i];
             float phase = i * 1.37f;
             var anchor = new Vector2(o.x + Mathf.Sin(t * 0.21f + phase) * 0.03f, o.y + Mathf.Sin(t * 0.33f + phase * 2f) * 0.025f);
-            fireflies[i].anchorMin = anchor;
-            fireflies[i].anchorMax = anchor;
-            var image = fireflies[i].GetComponent<Image>();
+            var image = fireflies[i];
+            image.rectTransform.anchorMin = anchor;
+            image.rectTransform.anchorMax = anchor;
             Color c = image.color;
             c.a = Mathf.Clamp01(0.5f + 0.5f * Mathf.Sin(t * 1.6f + phase * 3f));
             image.color = c;
