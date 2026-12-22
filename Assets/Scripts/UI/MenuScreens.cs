@@ -97,7 +97,7 @@ public class MenuScreens : MonoBehaviour
             bool locked = index > Progress.Unlocked;
             string subtitle = locked ? Loc.T("locked") : stages[index].title;
 
-            Button button = UiKit.MakeButton(gridRect, $"<size=46>{index + 1}</size>\n<font=\"{UiKit.BodyFont.name}\"><size=26>{subtitle}</size></font>",
+            Button button = UiKit.MakeButton(gridRect, $"<size=46>{index + 1}</size>\n<nobr><size=22>{subtitle}</size></nobr>",
                 () => controller.PlayStage(index), 150f);
             button.interactable = !locked;
 
