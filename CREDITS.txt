@@ -1,20 +1,11 @@
 MOONFLETCH
 A game by Christian Xavier Nieto
 
-Design, programming, models, shaders, UI art and sound: Christian Xavier Nieto
+Models, bows and animals: made in Blender for this game
+Music and sound effects: synthesized in code
 
-Engine: Unity
+Trees, rocks and plants: Kenney, Nature Kit - CC0 1.0 (www.kenney.nl)
 
-Made for this game
-------------------
-Bow, arrows, target, stand and torches: modeled in Blender
-Engraving look, night sky, particles: custom shaders
-UI panels, buttons, moons and ornaments: drawn for this game
-Sound effects: synthesized at runtime
-
-Third-party assets
-------------------
-Nature models (trees, rocks, plants): Kenney "Nature Kit" - CC0 1.0 (www.kenney.nl)
-Font "Cinzel": The Cinzel Project Authors - SIL Open Font License 1.1
-Font "Cormorant Garamond": The Cormorant Project Authors - SIL Open Font License 1.1
-Font "Liberation Sans" (TextMesh Pro default): SIL Open Font License 1.1
+Fonts
+Cinzel - The Cinzel Project Authors - SIL Open Font License 1.1
+Cormorant Garamond - The Cormorant Project Authors - SIL Open Font License 1.1

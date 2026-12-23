@@ -1,22 +1,38 @@
 # Moonfletch
 
-Archery at night. You get a handful of arrows per stage, the wind changes every round and later the target starts moving. Hit enough rings to earn moons and unlock the next stage (12 in total).
+Archery at night, drawn like an engraving. You have a handful of arrows, the wind has its own ideas, and at the end of every place there is something big waiting.
 
-![First Light](Docs/stage.jpg)
+![In the gold](Docs/bullseye.jpg)
 
 Started as a physics exercise (ArcheryPhysics) for class and kept growing.
 
-Made in Unity 6000.3.15f1 (URP, new Input System).
+## What is in it
+
+- 5 places with 8 stages each: a meadow, a pine wood, a harbour, an abbey and a mountain top
+- Paper faces that swing, run away or come at you, balloons, lanterns that give an arrow back, and wooden hares, boars, stags and owls on wheels
+- 5 big ones, from a scarecrow to the Moon Hare. They light up for a moment, and if you are late they take an arrow
+- Cups against five archers, a Long Watch with one arrow for every mark, and a stage of the day
+- 6 bows and 8 kinds of arrow
+- 30 trophies, English and Spanish, mouse, keyboard and gamepad
 
 | | |
 |---|---|
-| ![Menu](Docs/menu.jpg) | ![Holding the draw](Docs/aim.jpg) |
-| ![Bullseye](Docs/bullseye.jpg) | ![A stage begins](Docs/stages.jpg) |
+| ![The Long Watch](Docs/watch.jpg) | ![A cup](Docs/cup.jpg) |
 
-Controls: right click to focus, hold left click to draw, release to shoot. Esc pauses. Works with a gamepad too (LT / RT).
+## Controls
 
-To build: open the project and use **Moonfletch > Build Windows**. Output goes to `Builds/Windows`.
+| | Mouse and keyboard | Gamepad |
+|---|---|---|
+| Look | Mouse | Right stick |
+| Aim | Right button or Shift | LT |
+| Draw and loose | Hold and let go of the left button or Space | RT |
+| Special arrow | Q or the wheel | Y |
+| Pause | Esc | Start |
 
-v2 redid the look as a two-tone engraving: a full-screen shader turns the lit scene into ink and paper hatching, the bow, arrows, target and torches were remodeled in Blender, and the menus became paper cards.
+## How it is made
+
+Unity 6000.3.15f1 (URP). Open `Assets/Moonfletch/Scenes/Game.unity` and press Play.
+
+Every place is a scene that loads next to `Game`. A stage is one line of text in its place's asset, like `face d28 r1 swing3 s.22`, so a new one takes a minute. The arrows fly in plain C#, with drag and wind, and the tests use an archer with better or worse hands to check that every stage can be done. The look is one full screen shader that turns light into lines.
 
 Nature models are from Kenney's Nature Kit (CC0). Fonts are Cinzel and Cormorant Garamond (OFL). See `CREDITS.txt`.
