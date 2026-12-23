@@ -6,11 +6,23 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/Menu.unity
-    guid: f2884c038ae8f514ebf06931caec1c9d
+    path: Assets/Moonfletch/Scenes/Game.unity
+    guid: fde13a07224b96642a7c3520bdf409dd
   - enabled: 1
-    path: Assets/Scenes/Main.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+    path: Assets/Moonfletch/Scenes/Meadow.unity
+    guid: bde331513475bfc47b3b7a82a78bc82a
+  - enabled: 1
+    path: Assets/Moonfletch/Scenes/Pines.unity
+    guid: 641dd091f80b1644bb4c46b6ba2247d9
+  - enabled: 1
+    path: Assets/Moonfletch/Scenes/Harbour.unity
+    guid: 24501e418679a0d4cbdaaaf6376310f8
+  - enabled: 1
+    path: Assets/Moonfletch/Scenes/Abbey.unity
+    guid: cdd939fd6604eeb40b1c092c1f4b7d11
+  - enabled: 1
+    path: Assets/Moonfletch/Scenes/Summit.unity
+    guid: 816ddfcf690d92a45985e45d8d31faa4
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79250cb1ea9b63a4d800c0f9cecee9f4, type: 3}
+  m_Name: 5 The Summit
+  m_EditorClassIdentifier: Moonfletch.Game::PlaceCard
+  scene: Summit
+  title: The Summit
+  text: Thin air, long shots, and the moon right there.
+  ink: {r: 0.11764706, g: 0.101960786, b: 0.23529412, a: 1}
+  paper: {r: 0.9411765, g: 0.92941177, b: 0.9647059, a: 1}
+  moon: {x: 0.1, y: 0.42, z: 0.9}
+  moonSize: 0.075
+  fleck: {r: 1, g: 1, b: 1, a: 1}
+  fleckFall: 0.03
+  fleckSize: 0.08
+  fleckRate: 60
+  song: {fileID: 8300000, guid: bd4a2415951baa34b9abd4b9d78aeb77, type: 3}
+  stages:
+  - title: Thin Air
+    line: arrows7 wind4~7 gusts | face d46 r1 side2.4 s.16
+    goals: 120000002600000042000000
+  - title: Goat Track
+    line: arrows8 wind4~7 gusts | stag y1.4 d38 run12 s5.4 | stag y3.6 d44 run13
+      s-5.8 p.5 | hare y.4 d28 run10 s4.4 p.2 | hare y.4 d30 run10 s-4.6 p.7
+    goals: 0a000000220000003a000000
+  - title: Prayer Flags
+    line: arrows10 wind5~8 gusts time60 | balloon x-5 y4 d28 side1.4 s.3 | balloon
+      x-3 y4.8 d30 side1.4 s.3 p.2 | balloon x-1 y5.4 d31 side1.4 s.3 p.4 | balloon
+      x1 y5.4 d31 side1.4 s.3 p.6 | balloon x3 y4.8 d30 side1.4 s.3 p.8 | balloon
+      x5 y4 d28 side1.4 s.3 | lantern y2.4 d26 r.36 side3 s.2 | balloon x-2 y2 d22
+      r.4 | balloon x2 y2 d22 r.4
+    goals: 220000006e0000007e000000
+  - title: Avalanche
+    line: arrows7 wind3~6 gusts | face x-3 d52 r.95 come2.2 s2.2 | face x3 d56 r.95
+      come2.2 s2 | face x0 d60 r1 come2 s1.8
+    goals: 160000002800000042000000
+  - title: Orrery
+    line: arrows8 wind4~7 gusts | face y5 d40 r.8 ring2.6 s.16 | face y5 d42 r.75
+      ring1.5 s-.24 p.3 | face y5 d44 r.8
+    goals: 100000002600000042000000
+  - title: Hunter's Moon
+    line: arrows8 wind5~8 gusts | stag d36 run12 s6 | shield d32 r.8 side3 s.2 |
+      owl x-5 y6 d38 | owl x5 y6.4 d40 | face x0 y3 d46 r.9 swing2.4 s.22
+    goals: 0a000000180000003c000000
+  - title: Moonfall
+    line: arrows8 wind7~10 gusts | face d58 r1.05 side2.6 s.18
+    goals: 100000002600000042000000
+  - title: The Moon Hare
+    line: arrows16 wind4~7 boss4
+    goals: 010000000300000006000000

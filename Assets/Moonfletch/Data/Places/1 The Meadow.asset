@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79250cb1ea9b63a4d800c0f9cecee9f4, type: 3}
+  m_Name: 1 The Meadow
+  m_EditorClassIdentifier: Moonfletch.Game::PlaceCard
+  scene: Meadow
+  title: The Meadow
+  text: Tall grass and a little wind. Everybody starts here.
+  ink: {r: 0.09019608, g: 0.09411765, b: 0.16470589, a: 1}
+  paper: {r: 0.9137255, g: 0.8862745, b: 0.8, a: 1}
+  moon: {x: -0.42, y: 0.36, z: 0.9}
+  moonSize: 0.034
+  fleck: {r: 1, g: 0.92, b: 0.45, a: 1}
+  fleckFall: -0.005
+  fleckSize: 0.09
+  fleckRate: 9
+  song: {fileID: 8300000, guid: 1e261b33486a31b4096ad1eb03979090, type: 3}
+  stages:
+  - title: First Light
+    line: arrows5 wind0~0 | face d18 r1.1
+    goals: 1e0000002e0000003e000000
+  - title: Still Air
+    line: arrows5 wind0~2 | face d24 r1
+    goals: 1a000000260000003c000000
+  - title: Fair Day
+    line: arrows8 wind0~2 time60 | balloon x-3 y2 d16 rise.4 s.3 | balloon x0 y3
+      d18 rise.5 s.35 p.3 | balloon x3 y2.4 d16 rise.4 s.3 p.6 | balloon x-1.6 y4
+      d20 rise.6 s.3 p.8 | balloon x1.8 y4.2 d20 rise.6 s.3 p.1 | balloon x0 y1.6
+      d15 r.5
+    goals: 26000000460000004c000000
+  - title: Crosswind
+    line: arrows6 wind3~5 | face d28 r1
+    goals: 1a0000002a0000004a000000
+  - title: Drifting Mark
+    line: arrows6 wind0~1 | face d26 r1 side2.2 s.18
+    goals: 1c0000002c0000004c000000
+  - title: Hare Run
+    line: arrows7 wind1~3 | hare d18 run8 s3.4 | hare d22 run9 s-3 p.4 | hare d20
+      run8 s3.8 p.7 | face d30 r.9
+    goals: 0c000000240000003e000000
+  - title: The Swing
+    line: arrows6 wind2~4 | face y1.4 d28 r.95 swing3 s.22 | lantern x-3.4 y3.4 d24
+      r.4
+    goals: 1c0000003000000054000000
+  - title: Old Straw
+    line: arrows12 wind0~2 boss0
+    goals: 010000000300000006000000

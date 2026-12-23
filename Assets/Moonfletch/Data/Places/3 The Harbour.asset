@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79250cb1ea9b63a4d800c0f9cecee9f4, type: 3}
+  m_Name: 3 The Harbour
+  m_EditorClassIdentifier: Moonfletch.Game::PlaceCard
+  scene: Harbour
+  title: The Harbour
+  text: The wind comes in from the sea and changes its mind.
+  ink: {r: 0.06666667, g: 0.14117648, b: 0.22745098, a: 1}
+  paper: {r: 0.8862745, g: 0.9098039, b: 0.89411765, a: 1}
+  moon: {x: -0.3, y: 0.26, z: 0.95}
+  moonSize: 0.046
+  fleck: {r: 0.8, g: 0.9, b: 1, a: 1}
+  fleckFall: 0.004
+  fleckSize: 0.05
+  fleckRate: 14
+  song: {fileID: 8300000, guid: 85b6209145ce68f468c9b80628eba9ee, type: 3}
+  stages:
+  - title: Low Water
+    line: arrows6 wind3~5 gusts | face d32 r1 rise.7 s.2
+    goals: 180000002800000048000000
+  - title: Buoys
+    line: arrows7 wind3~6 gusts | face x-4 y1.2 d28 r.75 rise.5 s.3 | face x0 y1.2
+      d34 r.85 rise.5 s.3 p.4 | face x4.4 y1.2 d38 r.95 rise.5 s.3 p.7
+    goals: 140000002a00000044000000
+  - title: Night Market
+    line: arrows9 wind2~5 gusts time60 | balloon x-4 y3 d22 rise.7 s.3 | balloon
+      x-3.4 y3.6 d22 rise.7 s.3 p.1 | balloon x-4.6 y4 d22.4 rise.7 s.3 p.2 | balloon
+      x4 y3 d25 rise.7 s.3 | balloon x4.7 y3.7 d25 rise.7 s.3 p.1 | balloon x3.4
+      y4 d25.4 rise.7 s.3 p.2 | balloon x0 y5.4 d28 side2.4 s.2 | balloon x0 y2 d18
+      r.45 side3 s.2 p.5
+    goals: 2c0000005c00000062000000
+  - title: Gale Line
+    line: arrows6 wind6~8 gusts | face d36 r1
+    goals: 140000002600000042000000
+  - title: The Boom
+    line: arrows7 wind3~6 gusts | face y1.6 d34 r.9 swing3.6 s.2 | face x-4.6 y1.6
+      d30 r.7 swing2.4 s.26 p.3
+    goals: 14000000280000003e000000
+  - title: Cargo
+    line: arrows7 wind3~6 gusts | shield x-1.5 y1.8 d26 r.8 rise1.6 s.2 | shield
+      x1.5 y1.8 d26.2 r.8 rise1.6 s.2 p.5 | face x-1.5 d33 r.85 | face x1.7 d35 r.9
+    goals: 0c000000140000001e000000
+  - title: Gulls
+    line: arrows8 wind4~6 gusts | owl y5 d28 r.8 run10 s4 | owl y6 d32 r.85 run11
+      s-4.4 p.4 | owl y4.4 d30 r.8 run10 s4.8 p.7 | face d38 r.95 | lantern x4 y3.6
+      d28 r.38 swing1.2 s.3
+    goals: 10000000280000004c000000
+  - title: The Deep One
+    line: arrows14 wind3~5 boss2
+    goals: 010000000300000006000000

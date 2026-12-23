@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79250cb1ea9b63a4d800c0f9cecee9f4, type: 3}
+  m_Name: 4 The Abbey
+  m_EditorClassIdentifier: Moonfletch.Game::PlaceCard
+  scene: Abbey
+  title: The Abbey
+  text: Nobody rings the bells, and they still swing.
+  ink: {r: 0.16470589, g: 0.08235294, b: 0.1254902, a: 1}
+  paper: {r: 0.93333334, g: 0.8745098, b: 0.78431374, a: 1}
+  moon: {x: 0.36, y: 0.4, z: 0.9}
+  moonSize: 0.036
+  fleck: {r: 1, g: 0.8, b: 0.5, a: 1}
+  fleckFall: -0.01
+  fleckSize: 0.06
+  fleckRate: 8
+  song: {fileID: 8300000, guid: 17b627ee83b2f334ca8c00de2d82081d, type: 3}
+  stages:
+  - title: Lauds
+    line: arrows6 wind2~5 | face d38 r.95 swing2 s.25
+    goals: 12000000240000003c000000
+  - title: The Rose Window
+    line: arrows6 wind3~5 | face y5 d38 r1 ring1.4 s.2
+    goals: 14000000240000003e000000
+  - title: Cloister
+    line: arrows7 wind3~6 | face x-5 d34 r.8 f1 w3.4 g3.4 | face x0 d38 r.85 f3.2
+      w3.4 g3.4 | face x5 d42 r.95 f5.4 w3.4 g3.4
+    goals: 120000002800000044000000
+  - title: The Bell Ropes
+    line: arrows7 wind3~6 | face x-3 y2 d36 r.8 swing3.4 s.24 | face x3 y2 d36 r.8
+      swing3.4 s.24 p.5 | lantern y6 d34 r.38 swing1.6 s.3
+    goals: 100000002c00000048000000
+  - title: Belfry Owls
+    line: arrows8 wind4~6 gusts | owl x-5 y7 d36 | owl x5 y7.6 d38 | owl x0 y8.6
+      d40 | owl x-2.6 y5 d34 side1.4 s.2 | owl x2.6 y5 d34 side1.4 s.2 p.5 | face
+      d42 r.95
+    goals: 0a000000160000003a000000
+  - title: Procession
+    line: arrows8 wind3~6 | shield x0 d28 r.8 side4 s.14 | shield x0 d30 r.8 side4
+      s.14 p.33 | shield x0 d32 r.8 side4 s.14 p.66 | face x-3 d38 r.85 | face x3
+      d40 r.9
+    goals: 0e0000001e0000002c000000
+  - title: Long Shadow
+    line: arrows7 wind5~8 | face d52 r1.05
+    goals: 10000000240000003e000000
+  - title: The Gargoyle
+    line: arrows15 wind3~6 boss3
+    goals: 010000000300000006000000

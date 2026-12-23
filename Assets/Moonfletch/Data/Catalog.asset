@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04d64cc0d592e564ba09a601b8033830, type: 3}
+  m_Name: Catalog
+  m_EditorClassIdentifier: Moonfletch.Game::Catalog
+  places:
+  - {fileID: 11400000, guid: d080ddb70db959149af7cc106ddbdadc, type: 2}
+  - {fileID: 11400000, guid: d9d5e0d8ac9360a4d835aedb45cb0fa7, type: 2}
+  - {fileID: 11400000, guid: c456ce277e7acd449a1f087890eb53c8, type: 2}
+  - {fileID: 11400000, guid: 262b75ec4d74a2d4fa6bc00e334db987, type: 2}
+  - {fileID: 11400000, guid: 9ab16301a5e1f4c4897ab5bc969102b7, type: 2}
+  marks:
+  - {fileID: 6525200027389423186, guid: c0af8519342acc3449e5f79e455c9d80, type: 3}
+  - {fileID: 8927227761818058300, guid: 5160097f1f82e6240be8a202fd9152d1, type: 3}
+  - {fileID: 230917630756713386, guid: 8552034b1135f6b419c2819828bccd11, type: 3}
+  - {fileID: 8445329118196614994, guid: b895f6b9e5e70934f971253ccab75260, type: 3}
+  - {fileID: 1446425190090106809, guid: 62cffe13e779de145b9837c2fa30aa76, type: 3}
+  - {fileID: 274043992857476662, guid: dbb951f9ba5e6e54cbe8566692d8d5ef, type: 3}
+  - {fileID: 6900506140908637140, guid: 5cca762cd798e544ab377fcd28e03978, type: 3}
+  - {fileID: 576639015889527946, guid: 45255a7e198c31249be2232b3f67fdcf, type: 3}
+  - {fileID: 3463062201246383982, guid: 3705c92b071260644b00443a3511c4e0, type: 3}
+  bosses:
+  - {fileID: 5850056616031815882, guid: 410d277f1472874488a6dd6940f25021, type: 3}
+  - {fileID: 2384623797583368255, guid: 21ccf2750b4df284ebdd247fb1e53d95, type: 3}
+  - {fileID: 4768828875099179394, guid: cdd1e2fdea5bc5f4a9413eeab4f87584, type: 3}
+  - {fileID: 8268949772329506496, guid: 20fecda7b7145704e89f474111655e1c, type: 3}
+  - {fileID: 5805049059117354114, guid: a6e797a9a3ea371438d30112f36f4a43, type: 3}
+  bows:
+  - {fileID: 2236391500846082917, guid: 81968e45efbcb2344b94ca7bdbec009f, type: 3}
+  - {fileID: 1085784625310424722, guid: 8e5e0aa28fba4534bb4828da187fd6c4, type: 3}
+  - {fileID: 7163573911973887730, guid: 832e9930e4845cb4784c709910e15988, type: 3}
+  - {fileID: 7003560054724591496, guid: 90e6ba911e8a2bf4c9b2eeccb5ebcf50, type: 3}
+  - {fileID: 4373813269788281136, guid: 3ae55eeed3d3efd4c967094ffe8eb904, type: 3}
+  - {fileID: 1840746233790965673, guid: e1e90158cc352f14393d5a1cd5ba358e, type: 3}
+  arrow: {fileID: 7157002879752037886, guid: 83dfac1908d0d8f4387dfe5ea17b8551, type: 3}
+  menuSong: {fileID: 8300000, guid: e3c40037190c53742a7f8052125418ac, type: 3}
+  bossSong: {fileID: 8300000, guid: 08289d999a539de488f6ab5f90ce948c, type: 3}
