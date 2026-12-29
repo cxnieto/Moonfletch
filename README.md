@@ -2,6 +2,8 @@
 
 Archery at night, drawn like an engraving. You have a handful of arrows, the wind has its own ideas, and at the end of every place there is something big waiting.
 
+[**Download for Windows**](https://github.com/cxnieto/Moonfletch/releases/latest): unzip it and open the game, there is nothing to install.
+
 ![In the gold](Docs/bullseye.jpg)
 
 Started as a physics exercise (ArcheryPhysics) for class and kept growing.
