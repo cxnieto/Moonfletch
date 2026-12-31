@@ -55,8 +55,10 @@ Fonts: Cinzel and Cormorant Garamond (OFL). Trees and rocks: Kenney's Nature Kit
 Round {0} of {1} = Ronda {0} de {1}
 Shoot the light before it goes out = Dale a la luz antes de que se apague
 One arrow for each = Una flecha para cada uno
-Right button: aim    Hold the left button: draw    Q: special arrow    Esc: pause = Botón derecho: apuntar    Mantén el izquierdo: tensar    Q: flecha especial    Esc: pausa
+Right button: aim    Hold the left button: draw    E: let it down    Q: special arrow    Esc: pause = Botón derecho: apuntar    Mantén el izquierdo: tensar    E: aflojar    Q: flecha especial    Esc: pausa
+LT: aim    Hold RT: draw    B: let it down    Y: special arrow    Start: pause = LT: apuntar    Mantén RT: tensar    B: aflojar    Y: flecha especial    Start: pausa
 {0} marks = {0} blancos
+1 mark = 1 blanco
 Three moons = Tres lunas
 Moon {0} at {1} = Luna {0}: {1}
 No wind = Sin viento
@@ -243,3 +245,5 @@ Own the six bows = Ten los seis arcos
 Own the eight arrows = Ten las ocho flechas
 Shoot 50 special arrows = Dispara 50 flechas especiales
 Earn 3000 silver = Gana 3000 de plata
+Gamepad vibration = Vibración del mando
+Follow the screen (VSync) = Seguir a la pantalla (VSync)

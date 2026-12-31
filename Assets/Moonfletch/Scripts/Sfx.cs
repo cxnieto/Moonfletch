@@ -5,7 +5,9 @@ using UnityEngine;
 public static class Sfx
 {
     const int Rate = 44100;
-    static AudioSource source, music, air, creak;
+    static readonly AudioSource[] voices = new AudioSource[8];
+    static AudioSource music, last, air, creak;
+    static int voice;
     static readonly Dictionary<string, AudioClip> made = new();
     static readonly System.Random rng = new(5);
     static float Tone(float t, float f) => Mathf.Sin(t * Mathf.PI * 2f * f);
@@ -13,12 +15,14 @@ public static class Sfx
 
     static void Ensure()
     {
-        if (source) return;
+        if (music) return;
         var g = new GameObject("Sfx");
         Object.DontDestroyOnLoad(g);
         AudioSource Add(bool loop) { var s = g.AddComponent<AudioSource>(); (s.playOnAwake, s.loop, s.spatialBlend) = (false, loop, 0f); return s; }
-        source = Add(false);
+        for (int i = 0; i < voices.Length; i++) voices[i] = Add(false);
         music = Add(true);
+        last = Add(true);
+        g.AddComponent<Ticker>().tick = Turn;
         air = Add(true);
         creak = Add(true);
         float low = 0f, slow = 0f;
@@ -44,6 +48,8 @@ public static class Sfx
 
     static void Play(AudioClip clip, float jitter = 0f, float pitch = 1f, float volume = 1f)
     {
+        // each sound on its own voice, so that a thud does not bend a bell
+        var source = voices[voice = (voice + 1) % voices.Length];
         source.pitch = pitch + Random.Range(-jitter, jitter);
         source.PlayOneShot(clip, volume);
     }
@@ -54,12 +60,23 @@ public static class Sfx
         Ensure();
         if (song == clip && music.isPlaying) return;
         song = clip;
-        if (!clip) { music.Stop(); return; }
+        (last, music) = (music, last);
         music.clip = clip;
-        music.Play();
+        music.volume = 0f;
+        if (clip) music.Play(); else music.Stop();
     }
 
-    public static void Levels() { Ensure(); source.volume = Save.Sound; music.volume = Save.Music * 0.65f; }
+    /// One song leaves while the other comes in.
+    static void Turn()
+    {
+        float d = Time.unscaledDeltaTime * 0.7f;
+        music.volume = Mathf.MoveTowards(music.volume, Save.Music * 0.65f * (Time.timeScale > 0f ? 1f : 0.4f), d);
+        if (!last.isPlaying) return;
+        last.volume = Mathf.MoveTowards(last.volume, 0f, d);
+        if (last.volume <= 0f) last.Stop();
+    }
+
+    public static void Levels() { Ensure(); foreach (var v in voices) v.volume = Save.Sound; }
     public static void Wind(float speed) { Ensure(); air.volume = Save.Sound * Mathf.Clamp01(speed / 10f) * 0.8f; air.pitch = 0.8f + Mathf.Abs(speed) * 0.04f; }
     public static void Draw(float k) { Ensure(); creak.volume = k <= 0f ? 0f : Save.Sound * 0.25f * (1.1f - k); creak.pitch = 0.8f + k * 0.5f; }
 
@@ -75,6 +92,7 @@ public static class Sfx
     public static void Roar() => Do("roar", 1.2f, (t, k) => (Mathf.Sign(Tone(t, Mathf.Lerp(92f, 48f, k) + 9f * Tone(t, 23f))) * 0.45f + Noise() * 0.4f) * Mathf.Min(1f, k * 10f) * (1f - k) * 0.35f);
     public static void Click() => Do("click", 0.05f, (t, k) => (Noise() * 0.4f + Tone(t, 900f)) * Mathf.Exp(-k * 7f) * 0.2f);
     public static void Page() => Do("page", 0.22f, (t, k) => Noise() * Mathf.Sin(k * Mathf.PI) * 0.1f * (1f + Tone(t, 40f)));
+    public static void Moon(int i) => Do("moon", 0.9f, (t, k) => (Tone(t, 659f) + 0.5f * Tone(t, 988f) + 0.2f * Tone(t, 1976f)) * Mathf.Exp(-k * 6f) * 0.22f, 0f, 1f + i * 0.125f);
     public static void Coin() => Do("coin", 0.5f, (t, k) => (Tone(t, k < 0.2f ? 1480f : 1976f) + 0.3f * Tone(t, 3950f)) * Mathf.Exp(-k * 6f) * 0.2f, 0f);
     public static void Won() => Do("won", 1.8f, (t, k) => { float f = k < 0.12f ? 392f : k < 0.24f ? 523f : k < 0.36f ? 659f : 784f; return (Tone(t, f) + 0.5f * Tone(t, f * 1.5f) + 0.25f * Tone(t, f * 2f)) * (k < 0.36f ? 1f : 1f - (k - 0.36f) / 0.64f) * 0.18f; }, 0f);
 }

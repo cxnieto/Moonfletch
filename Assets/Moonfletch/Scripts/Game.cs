@@ -45,6 +45,7 @@ public class Game : MonoBehaviour
     void Awake()
     {
         Time.timeScale = 1f;
+        Save.Pace();
         eye = new Vector3(0f, Flight.Eye, 0f);
         ui = new Screens(this);
         int p = 0;
@@ -155,10 +156,16 @@ public class Game : MonoBehaviour
     {
         state = State.Paused;
         Time.timeScale = 0f;
-        Sfx.Draw(0f);
+        // the cord goes down: nobody comes back to a bow already drawn
+        Let();
         Hands(false);
+        Controls.Still();
         ui.Pause();
     }
+
+    /// Nobody loses an arrow because somebody called.
+    void OnApplicationFocus(bool on) { if (!on && !Application.isEditor && state is State.Ready or State.Shooting) Pause(); }
+    void OnApplicationQuit() { Controls.Still(); Save.Write(); }
 
     public void Resume()
     {
@@ -166,6 +173,7 @@ public class Game : MonoBehaviour
         state = ready > 0f ? State.Ready : State.Shooting;
         Hands(true);
         ui.Resume();
+        Sfx.Wind(Shoot.wind);
     }
 
     public void Quit()
@@ -181,6 +189,8 @@ public class Game : MonoBehaviour
 
     void Update()
     {
+        Controls.Tick();
+        if (Controls.Lost && state is State.Ready or State.Shooting) Pause();
         switch (state)
         {
             case State.Menu:
@@ -204,7 +214,8 @@ public class Game : MonoBehaviour
                 if (state == State.Shooting && Controls.Pause) Pause();
                 break;
             case State.Paused:
-                if (Controls.Pause) Resume();
+                if (Controls.Back) ui.Back();
+                else if (Controls.Pause) Resume();
                 break;
         }
     }
@@ -213,6 +224,7 @@ public class Game : MonoBehaviour
     {
         if (follow == null)
         {
+            Controls.Grip = Near() ? 0.5f : 1f;
             Vector2 d = Controls.Look * (Save.Speed * (aiming ? 0.45f : 1f));
 #if UNITY_EDITOR
             if (Bot > 0f) d = Vector2.zero;
@@ -234,7 +246,22 @@ public class Game : MonoBehaviour
         if (bow) bow.Set(Charge, aiming, Shoot != null && (Shoot.arrows > 0));
     }
 
+    /// There is a mark close to the middle of the view.
+    bool Near()
+    {
+        if (Shoot == null) return false;
+        foreach (var m in Shoot.marks)
+        {
+            if (m.kind == Kind.Shield || !m.Shown(Shoot.time)) continue;
+            var p = m.At(Shoot.time);
+            var to = new Vector3(p.x, p.y, p.z) - eye;
+            if (Vector3.Angle(cam.transform.forward, to) < 1.2f + Mathf.Atan2(m.r * 1.6f, to.magnitude) * Mathf.Rad2Deg) return true;
+        }
+        return false;
+    }
+
     Vector2 Tremble { get; set; }
+    bool eased;
 
     void Bend()
     {
@@ -255,6 +282,9 @@ public class Game : MonoBehaviour
         if (Controls.Swap && Shoot.specials > 0) { Special = !Special; Sfx.Click(); }
         if (Shoot.specials <= 0) Special = false;
         if (!can) { Let(); return; }
+        if (drawing && Controls.Ease) { Let(); eased = true; }
+        if (!draw) eased = false;
+        if (eased) return;
         if (draw && !drawing) { drawing = true; Charge = 0f; }
         if (!drawing) return;
         if (draw) { Charge = Mathf.Min(1f, Charge + Time.deltaTime / kind.draw); Sfx.Draw(Charge); Guess(); return; }
@@ -271,6 +301,7 @@ public class Game : MonoBehaviour
         Shoot.Loose(y + off.x, p + off.y, Charge, Special);
         bow.Loose(Charge);
         Sfx.Loose();
+        Controls.Buzz(0.15f, 0.5f * Charge, 0.1f);
         kick = Mathf.Lerp(0.6f, 1.6f, Charge);
         held = 0f;
         Spread = Loosest;
@@ -342,16 +373,16 @@ public class Game : MonoBehaviour
                 case What.Hit:
                     view.Hit();
                     Sfx.Thud(n.ring);
-                    if (n.ring >= 9) Sfx.Bell(n.streak);
+                    if (n.ring >= 9) { Sfx.Bell(n.streak); Controls.Buzz(0.2f, 0.6f, 0.16f); ui.Flash(); }
                     Fx.Impact(at, Vector3.back, true, n.ring);
                     if (Shoot.marks[n.mark].kind != Kind.Weak) ui.Say(n.ring == 10 ? Shoot.marks[n.mark].Animal ? "Heart" : Shoot.marks[n.mark].kind == Kind.Lantern ? "Lantern" : "Bullseye" : L.F("Ring {0}", n.ring), n.points, n.streak);
                     break;
                 case What.Burst: Sfx.Burst(); Fx.Burst(at); ui.Say("Burst", n.points, n.streak); break;
                 case What.ArrowBack: Sfx.Coin(); Fx.Shine(at); break;
                 case What.WeakUp: Sfx.Page(); break;
-                case What.WeakGone: Sfx.Roar(); shake = 1f; ui.Say("It took one of your arrows"); break;
+                case What.WeakGone: Sfx.Roar(); shake = 1f; Controls.Buzz(0.8f, 0.3f, 0.4f); ui.Say("It took one of your arrows"); break;
                 case What.BossHit: Sfx.Roar(); Fx.Shine(at, 1.5f); boss.Wince(); shake = 0.7f; break;
-                case What.BossDown: Sfx.Won(); Fx.Shine(at, 2.4f); boss.Fall(); shake = 1.6f; ui.Say("Down it goes"); break;
+                case What.BossDown: Sfx.Won(); Fx.Shine(at, 2.4f); boss.Fall(); shake = 1.6f; Controls.Buzz(1f, 0.6f, 0.7f); ui.Say("Down it goes"); break;
                 case What.NewMark: ui.Turn(); break;
                 case What.HeartLost: Sfx.Lose(); break;
                 case What.Over: StartCoroutine(Over()); break;
@@ -363,10 +394,12 @@ public class Game : MonoBehaviour
 
     IEnumerator Over()
     {
+        var mine = Shoot;
         while (follow != null) yield return null;
         yield return new WaitForSeconds(Shoot.Boss ? 1.8f : 0.7f);
         while (state == State.Paused) yield return null;
-        if (state != State.Shooting) yield break;
+        // starting again from the pause menu can leave this one waiting
+        if (state != State.Shooting || Shoot != mine) yield break;
         state = State.Results;
         Let();
         Hands(false);

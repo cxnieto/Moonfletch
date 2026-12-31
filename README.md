@@ -28,6 +28,7 @@ Started as a physics exercise (ArcheryPhysics) for class and kept growing.
 | Look | Mouse | Right stick |
 | Aim | Right button or Shift | LT |
 | Draw and loose | Hold and let go of the left button or Space | RT |
+| Let the cord down | E while drawing | B |
 | Special arrow | Q or the wheel | Y |
 | Pause | Esc | Start |
 

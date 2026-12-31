@@ -17,9 +17,10 @@ public class Screens
     Text score, arrows, windText, say, sub, clock, goal, special, hint;
     Image cross, bossBar;
     Image[] ring, quiver, hearts;
-    float said, hinted;
+    float said, hinted, flash;
     int place;
-    bool sure;
+    bool sure, retold, onPad;
+    string open;
 
     static Profile Me => Save.Me;
 
@@ -39,19 +40,28 @@ public class Screens
         float a = Mathf.Clamp01(said * 2.5f);
         say.transform.parent.gameObject.SetActive(a > 0f);
         say.transform.parent.localScale = Vector3.one * (1f + Mathf.Max(0f, said - 1.35f) * 0.6f);
+        flash = Mathf.MoveTowards(flash, 0f, Time.deltaTime * 3.5f);
         if ((hinted -= Time.deltaTime) <= 0f && hint) { UnityEngine.Object.Destroy(hint.transform.parent.gameObject); hint = null; }
     }
 
     public void Curtain(bool on) => curtain.gameObject.SetActive(on);
     public void Back() => back?.Invoke();
 
-    RectTransform Open(Action goBack)
+    /// A sheet written again, with another place or another answer in it, does not come in again.
+    RectTransform Open(string name, Action goBack)
     {
-        if (page) UnityEngine.Object.Destroy(page.gameObject);
-        if (over) UnityEngine.Object.Destroy(over.gameObject);
-        page = ui.Screen("Page");
+        bool again = open == name;
+        open = name;
         back = goBack;
-        return page;
+        if (over) UnityEngine.Object.Destroy(over.gameObject);
+        // in a pause the sheet goes over the stage, which is still there
+        bool waiting = Time.timeScale <= 0f;
+        if (!waiting && page) UnityEngine.Object.Destroy(page.gameObject);
+        var p = ui.Screen(name);
+        if (waiting) over = p; else page = p;
+        p.gameObject.AddComponent<CanvasGroup>();
+        if (!again) p.gameObject.AddComponent<PageIn>();
+        return p;
     }
 
     static void Focus(RectTransform screen, Leaf first)
@@ -63,7 +73,7 @@ public class Screens
     /// A sheet of the almanac, with its title and what you own.
     RectTransform Sheet(string title, Action goBack, out Leaf bye)
     {
-        var p = Open(goBack);
+        var p = Open(title, goBack);
         var s = ui.Panel(p, Ui.Middle, Vector2.zero, new Vector2(1720f, 980f));
         ui.Label(s, title, 62, Ui.Top, new Vector2(0f, 40f), new Vector2(1000f, 80f), Ui.Ink, TextAnchor.MiddleCenter, true);
         ui.Ornament(s, new Vector2(0f, 118f));
@@ -87,7 +97,7 @@ public class Screens
         if (hud) UnityEngine.Object.Destroy(hud.gameObject);
         hud = null;
         sure = false;
-        var p = Open(null);
+        var p = Open("Title", null);
         var s = ui.Panel(p, new Vector2(0f, 0.5f), new Vector2(90f, 0f), new Vector2(620f, 960f));
         ui.Label(s, "MOONFLETCH", 72, Ui.Top, new Vector2(0f, 48f), new Vector2(540f, 90f), Ui.Ink, TextAnchor.MiddleCenter, true);
         ui.Ornament(s, new Vector2(0f, 142f), 380f);
@@ -283,14 +293,15 @@ public class Screens
 
     void Options(int at)
     {
-        var s = Sheet("Options", Home, out _);
+        bool waiting = Time.timeScale <= 0f;
+        var s = Sheet("Options", waiting ? Pause : Home, out _);
         var rows = new List<Leaf>();
         void Row(string name, string value, Action go)
         {
             int i = rows.Count;
-            var b = ui.Tile(s, new Vector2(360f, 176f + i * 82f), new Vector2(1000f, 74f), () => { go(); Options(i); });
-            ui.Words(b, name, 32, new Vector2(44f, 12f), new Vector2(560f, 50f), Ui.Ink, TextAnchor.MiddleLeft, true);
-            ui.Words(b, value, 32, new Vector2(620f, 12f), new Vector2(336f, 50f), Ui.Ink, TextAnchor.MiddleRight);
+            var b = ui.Tile(s, new Vector2(360f, 168f + i * 70f), new Vector2(1000f, 64f), () => { go(); Options(i); });
+            ui.Words(b, name, 30, new Vector2(44f, 7f), new Vector2(560f, 50f), Ui.Ink, TextAnchor.MiddleLeft, true);
+            ui.Words(b, value, 30, new Vector2(620f, 7f), new Vector2(336f, 50f), Ui.Ink, TextAnchor.MiddleRight);
             rows.Add(b);
         }
         static string Pc(float v) => Mathf.RoundToInt(v * 100f) + "%";
@@ -301,11 +312,13 @@ public class Screens
         Row("Aim speed", Pc(Save.Speed), () => Save.Speed = Save.Speed > 1.95f ? 0.4f : Mathf.Round((Save.Speed + 0.2f) * 10f) / 10f);
         Row("Turn up and down over", On(Save.Invert), () => Save.Invert = !Save.Invert);
         Row("Follow the arrow", On(Save.Follow), () => Save.Follow = !Save.Follow);
-        Row("Language", L.Spanish ? "Español" : "English", () => L.Spanish = !L.Spanish);
+        Row("Gamepad vibration", On(Save.Buzz), () => Save.Buzz = !Save.Buzz);
+        Row("Language", L.Spanish ? "Español" : "English", () => { L.Spanish = !L.Spanish; retold = waiting; });
         Row("Full screen", On(Screen.fullScreen), () => Screen.fullScreen = !Screen.fullScreen);
-        Row("Erase progress", sure ? "Sure?" : "", () => { if (sure) Save.Clear(); sure = !sure; });
+        Row("Follow the screen (VSync)", On(Save.Sync), () => Save.Sync = !Save.Sync);
+        if (!waiting) Row("Erase progress", sure ? "Sure?" : "", () => { if (sure) Save.Clear(); sure = !sure; });
         ui.Label(s, "Fonts: Cinzel and Cormorant Garamond (OFL). Trees and rocks: Kenney's Nature Kit (CC0).", 24, Ui.Top, new Vector2(0f, 880f), new Vector2(1400f, 44f), Ui.Faded, TextAnchor.MiddleCenter);
-        Focus(page, rows[at]);
+        Focus(waiting ? over : page, rows[at]);
     }
 
     // ---- shooting -----------------------------------------------------------------------------------
@@ -318,27 +331,30 @@ public class Screens
         var r = game.Shoot;
         var st = game.Stage;
         hud = ui.Screen("Hud");
-        back = null;
-        score = ui.Tag(hud, Ui.TopLeft, new Vector2(40f, 34f), new Vector2(300f, 62f), 36, TextAnchor.MiddleLeft);
-        goal = ui.Tag(hud, Ui.TopLeft, new Vector2(40f, 100f), new Vector2(300f, 42f), 24, TextAnchor.MiddleLeft, false);
-        windText = ui.Tag(hud, Ui.Top, new Vector2(0f, 34f), new Vector2(330f, 62f), 32, TextAnchor.MiddleCenter, false);
-        wind = ui.Box(hud, Ui.Top, new Vector2(0f, 100f), new Vector2(330f, 12f));
-        ui.Fill(wind, Ui.Middle, Vector2.zero, new Vector2(330f, 12f), Ui.Fade(Ui.Ink, 0.9f));
+        (back, open) = (null, null);
+        score = ui.Tag(hud, Ui.TopLeft, new Vector2(40f, 34f), new Vector2(280f, 72f), 38);
+        goal = ui.Tag(hud, Ui.TopLeft, new Vector2(40f, 110f), new Vector2(280f, 46f), 24, TextAnchor.MiddleCenter, false);
+        windText = ui.Tag(hud, Ui.Top, new Vector2(0f, 34f), new Vector2(340f, 72f), 32, TextAnchor.MiddleCenter, false);
+        windText.rectTransform.anchoredPosition = new Vector2(0f, 6f);
+        wind = ui.Box(hud, Ui.Top, new Vector2(0f, 84f), new Vector2(290f, 8f));
+        ui.Fill(wind, Ui.Middle, Vector2.zero, new Vector2(290f, 2f), Ui.Fade(Ui.Paper, 0.45f));
         ui.Fill(wind, Ui.Middle, Vector2.zero, new Vector2(8f, 6f), Ui.Paper);
-        clock = ui.Tag(hud, Ui.Top, new Vector2(0f, 118f), new Vector2(150f, 52f), 32);
+        clock = ui.Tag(hud, Ui.Top, new Vector2(0f, 110f), new Vector2(150f, 56f), 32);
         clock.transform.parent.gameObject.SetActive(st.seconds > 0f || st.mode == Mode.Watch);
         // the quiver, one line for every arrow
         int n = Mathf.Min(18, st.mode == Mode.Watch ? 0 : r.arrows + 4);
-        var q = ui.Box(hud, Ui.TopRight, new Vector2(-40f, 34f), new Vector2(340f, 62f));
-        quiver = Enumerable.Range(0, n).Select(i => ui.Fill(q, Ui.TopRight, new Vector2(-i * 18f, 0f), new Vector2(18f, 62f), Color.white, Ui.Art("Ui/shaft"))).ToArray();
-        arrows = ui.Tag(hud, Ui.TopRight, new Vector2(-40f, 100f), new Vector2(230f, 42f), 24, TextAnchor.MiddleRight, false);
-        special = ui.Tag(hud, Ui.LowRight, new Vector2(-40f, -36f), new Vector2(360f, 52f), 26, TextAnchor.MiddleRight, false);
+        var plate = ui.Fill(hud, Ui.TopRight, new Vector2(-40f, 34f), new Vector2(n * 18f + 40f, 72f), Color.white, Ui.Art("Ui/plaque"), true);
+        plate.enabled = n > 0;
+        var q = plate.rectTransform;
+        quiver = Enumerable.Range(0, n).Select(i => ui.Fill(q, Ui.TopRight, new Vector2(-20f - i * 18f, 10f), new Vector2(15f, 52f), Color.white, Ui.Art("Ui/shaft"))).ToArray();
+        arrows = ui.Tag(hud, Ui.TopRight, new Vector2(-40f, 110f), new Vector2(200f, 46f), 24, TextAnchor.MiddleCenter, false);
+        special = ui.Tag(hud, Ui.LowRight, new Vector2(-40f, -36f), new Vector2(340f, 56f), 26, TextAnchor.MiddleCenter, false);
         special.transform.parent.gameObject.SetActive(r.specials > 0);
         hearts = st.mode != Mode.Watch ? null : Enumerable.Range(0, 3).Select(i => ui.Fill(hud, Ui.TopRight, new Vector2(-44f - i * 62f, 34f), Vector2.one * 54f, Color.white, Ui.Art("Ui/moon_on"))).ToArray();
         cross = ui.Fill(hud, Ui.Middle, Vector2.zero, Vector2.one * 6f, Ui.Paper);
         ring = Enumerable.Range(0, 4).Select(i => { var b = ui.Fill(hud, Ui.Middle, Vector2.zero, i < 2 ? new Vector2(22f, 4f) : new Vector2(4f, 22f), Ui.Paper); var o = b.gameObject.AddComponent<Outline>(); (o.effectColor, o.effectDistance) = (Ui.Ink, new Vector2(2f, 2f)); return b; }).ToArray();
         say = ui.Tag(hud, Ui.Middle, new Vector2(0f, -250f), new Vector2(620f, 84f), 50);
-        sub = ui.Tag(say.transform.parent, Ui.Low, new Vector2(0f, 46f), new Vector2(360f, 44f), 28, TextAnchor.MiddleCenter, false);
+        sub = ui.Tag(say.transform.parent, Ui.Low, new Vector2(0f, 50f), new Vector2(360f, 50f), 28, TextAnchor.MiddleCenter, false);
         said = 0f;
         bossBar = null;
         if (r.Boss)
@@ -358,20 +374,31 @@ public class Screens
         if (Me.shots < 25)
         {
             hint = ui.Tag(hud, Ui.Low, new Vector2(0f, r.Boss ? -150f : -40f), new Vector2(1060f, 52f), 28, TextAnchor.MiddleCenter, false);
-            hint.text = L.T("Right button: aim    Hold the left button: draw    Q: special arrow    Esc: pause");
             hinted = 12f;
         }
+        Signs();
         Hud();
     }
 
     public void Turn() { }
 
+    /// What names a button, written again when somebody changes between the mouse and the gamepad.
+    void Signs()
+    {
+        onPad = Controls.OnPad;
+        if (hint) hint.text = L.T(onPad ? "LT: aim    Hold RT: draw    B: let it down    Y: special arrow    Start: pause" : "Right button: aim    Hold the left button: draw    E: let it down    Q: special arrow    Esc: pause");
+    }
+
+    /// The sight opens and lights up when the arrow goes in the gold.
+    public void Flash() => flash = 1f;
+
     public void Hud()
     {
         var r = game.Shoot;
         if (r == null || !hud) return;
+        if (onPad != Controls.OnPad) Signs();
         var st = game.Stage;
-        score.text = st.mode == Mode.Watch ? L.F("{0} marks", r.wavesHit) : r.score.ToString();
+        score.text = st.mode == Mode.Watch ? (r.wavesHit == 1 ? L.T("1 mark") : L.F("{0} marks", r.wavesHit)) : r.score.ToString();
         int s = r.Stars;
         bool line = st.mode == Mode.Campaign && !r.Boss;
         goal.transform.parent.gameObject.SetActive(line);
@@ -385,17 +412,17 @@ public class Screens
         for (int i = 0; i < quiver.Length; i++) { quiver[i].enabled = i < r.arrows; quiver[i].color = game.Special && i == 0 ? new Color(1f, 0.85f, 0.45f) : Color.white; }
         arrows.text = st.mode == Mode.Watch ? "" : L.F("{0} arrows", r.arrows);
         arrows.transform.parent.gameObject.SetActive(st.mode != Mode.Watch);
-        if (special.transform.parent.gameObject.activeSelf) special.text = (game.Special ? "› " : "Q  ") + L.T(Shafts.Of(r.special).name) + "  × " + r.specials;
+        if (special.transform.parent.gameObject.activeSelf) special.text = (game.Special ? "› " : onPad ? "Y  " : "Q  ") + L.T(Shafts.Of(r.special).name) + "  × " + r.specials;
         if (hearts != null) for (int i = 0; i < 3; i++) hearts[i].sprite = Ui.Art(i < r.hearts ? "Ui/moon_on" : "Ui/moon_off");
         if (bossBar) bossBar.rectTransform.sizeDelta = new Vector2(750f * r.health / r.healthMax, 12f);
         bool see = !game.Watching && r.arrows > 0;
         cross.enabled = see;
-        float gap = 16f + game.Spread * 46f;
+        float gap = 16f + game.Spread * 46f + flash * 26f;
         for (int i = 0; i < 4; i++)
         {
             ring[i].enabled = see;
             ring[i].rectTransform.anchoredPosition = i switch { 0 => new Vector2(-gap, 0f), 1 => new Vector2(gap, 0f), 2 => new Vector2(0f, gap), _ => new Vector2(0f, -gap) };
-            ring[i].color = Ui.Fade(Ui.Paper, game.Charge >= 1f ? 1f : 0.65f);
+            ring[i].color = Color.Lerp(Ui.Fade(Ui.Paper, game.Charge >= 1f ? 1f : 0.65f), new Color(1f, 0.85f, 0.45f), flash);
         }
     }
 
@@ -409,18 +436,26 @@ public class Screens
 
     public void Pause()
     {
-        over = ui.Screen("Pause");
+        Open("Pause", game.Resume);
         ui.Cover(over, Ui.Fade(Ui.Ink, 0.55f));
-        var c = ui.Panel(over, Ui.Middle, Vector2.zero, new Vector2(620f, 560f));
+        var c = ui.Panel(over, Ui.Middle, Vector2.zero, new Vector2(620f, 656f));
         ui.Label(c, "Paused", 64, Ui.Top, new Vector2(0f, 46f), new Vector2(520f, 84f), Ui.Ink, TextAnchor.MiddleCenter, true);
         ui.Ornament(c, new Vector2(0f, 132f), 380f);
         var first = ui.Button(c, "Resume", new Vector2(70f, 196f), new Vector2(480f, 84f), game.Resume);
         ui.Button(c, "Start again", new Vector2(70f, 292f), new Vector2(480f, 84f), game.Again);
-        ui.Button(c, "Menu", new Vector2(70f, 388f), new Vector2(480f, 84f), game.Menu);
+        ui.Button(c, "Options", new Vector2(70f, 388f), new Vector2(480f, 84f), () => Options(0));
+        ui.Button(c, "Menu", new Vector2(70f, 484f), new Vector2(480f, 84f), game.Menu);
         Focus(over, first);
     }
 
-    public void Resume() { if (over) UnityEngine.Object.Destroy(over.gameObject); }
+    public void Resume()
+    {
+        if (over) UnityEngine.Object.Destroy(over.gameObject);
+        (over, back, open) = (null, null, null);
+        PlayerPrefs.Save();
+        if (retold) Play();
+        retold = false;
+    }
 
     // ---- the end ------------------------------------------------------------------------------------
 
@@ -428,7 +463,7 @@ public class Screens
     {
         if (hud) UnityEngine.Object.Destroy(hud.gameObject);
         hud = null;
-        var p = Open(null);
+        var p = Open("Close", null);
         ui.Cover(p, Ui.Fade(Ui.Ink, 0.45f));
         var c = ui.Panel(p, Ui.Middle, new Vector2(-250f, 0f), new Vector2(1000f, 800f));
         ui.Label(c, title, 70, Ui.Top, new Vector2(0f, 50f), new Vector2(880f, 92f), Ui.Ink, TextAnchor.MiddleCenter, true);
@@ -451,8 +486,22 @@ public class Screens
         string title = r.Boss ? r.won ? "Down it goes" : "It still stands" : st.mode == Mode.Watch ? "The night is over" : st.mode == Mode.Daily ? "Until tomorrow" : stars == 0 ? "Not tonight" : stars == 3 ? "A clean stage" : "Well shot";
         var c = Close(title, out var side);
         float y = 196f;
-        if (st.mode == Mode.Campaign) { ui.Moons(c, Ui.Top, new Vector2(0f, y), stars, 120f); y += 150f; }
-        ui.Label(c, st.mode == Mode.Watch ? L.F("{0} marks", r.wavesHit) : r.score.ToString(), 110, Ui.Top, new Vector2(0f, y), new Vector2(800f, 130f), Ui.Ink, TextAnchor.MiddleCenter, true);
+        if (st.mode == Mode.Campaign)
+        {
+            // the moons come up one by one
+            ui.Moons(c, Ui.Top, new Vector2(0f, y), 0, 120f);
+            for (int i = 0; i < stars; i++)
+            {
+                int k = i;
+                var m = ui.Fill(c, Ui.Top, new Vector2((i - 1) * 138f, y), Vector2.one * 120f, Color.white, Ui.Art("Ui/moon_on"));
+                m.rectTransform.pivot = Ui.Middle;
+                m.rectTransform.anchoredPosition += new Vector2(0f, -60f);
+                var rise = m.gameObject.AddComponent<Rise>();
+                (rise.after, rise.landed) = (0.45f + i * 0.35f, () => Sfx.Moon(k));
+            }
+            y += 150f;
+        }
+        ui.Label(c, st.mode == Mode.Watch ? (r.wavesHit == 1 ? L.T("1 mark") : L.F("{0} marks", r.wavesHit)) : r.score.ToString(), 110, Ui.Top, new Vector2(0f, y), new Vector2(800f, 130f), Ui.Ink, TextAnchor.MiddleCenter, true);
         y += 134f;
         ui.Label(c, game.Record ? "Your best yet" : "", 36, Ui.Top, new Vector2(0f, y), new Vector2(800f, 50f), Ui.Ink, TextAnchor.MiddleCenter, false, true);
         y += 62f;

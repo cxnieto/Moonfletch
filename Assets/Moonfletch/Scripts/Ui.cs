@@ -74,10 +74,10 @@ public class Ui
         return t;
     }
 
-    /// Text over the picture, on a strip of ink so that the lines do not eat it.
+    /// Text over the picture, on a plate of ink so that the lines do not eat it.
     public Text Tag(Transform parent, Vector2 anchor, Vector2 at, Vector2 size, int font, TextAnchor align = TextAnchor.MiddleCenter, bool head = true)
     {
-        var strip = Fill(parent, anchor, at, size, Fade(Ink, 0.9f));
+        var strip = Fill(parent, anchor, at, size, Color.white, Art("Ui/plaque"), true);
         return Label(strip.transform, "", font, Middle, Vector2.zero, size - new Vector2(36f, 6f), Paper, align, head);
     }
 

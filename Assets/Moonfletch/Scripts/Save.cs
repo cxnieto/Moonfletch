@@ -6,7 +6,20 @@ public static class Save
     const string Key = "Moonfletch.Profile";
     static Profile me;
 
-    public static Profile Me => me ??= PlayerPrefs.HasKey(Key) ? JsonUtility.FromJson<Profile>(PlayerPrefs.GetString(Key)) : new Profile();
+    public static Profile Me => me ??= Read();
+
+    /// A profile that cannot be read starts again instead of keeping the gate closed.
+    static Profile Read()
+    {
+        try
+        {
+            var p = JsonUtility.FromJson<Profile>(PlayerPrefs.GetString(Key));
+            if (p != null && p.moons?.Length == Profile.Total && p.best?.Length == Profile.Total && p.cups?.Length == Profile.Places && p.bosses?.Length == Profile.Places) return p;
+        }
+        catch (System.ArgumentException e) { Debug.LogWarning("Could not read the profile: " + e.Message); }
+        return new Profile();
+    }
+
     public static void Write() { PlayerPrefs.SetString(Key, JsonUtility.ToJson(Me)); PlayerPrefs.Save(); }
     public static void Clear() { me = new Profile(); Write(); }
 
@@ -23,6 +36,11 @@ public static class Save
     public static bool Follow { get => B("Follow", true); set => B("Follow", false, value); }
     /// Fewer lines moving over the picture.
     public static bool Calm { get => B("Calm", false); set => B("Calm", false, value); }
+
+    public static bool Buzz { get => B("Buzz", true); set => B("Buzz", true, value); }
+    /// Follows the screen, or runs at 144 at most.
+    public static bool Sync { get => B("Sync", true); set { B("Sync", true, value); Pace(); } }
+    public static void Pace() { QualitySettings.vSyncCount = Sync ? 1 : 0; Application.targetFrameRate = 144; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void Forget() => me = null;
